@@ -155,6 +155,45 @@ def check_headers(data, holes, errors):
     return {"minimum_edge_mm": clearance, "minimum_annular_ring_mm": ring}
 
 
+def check_legends(data, pads, errors):
+    """Measure printed clearances from the actual plot, including stroke widths."""
+    from shapely import get_parts
+
+    silk, mask = data[".gto"][0], data[".gts"][0]
+    gaps = {}
+    for ref in ("R1", "R2", "R3", "R4", "R5", "C1", "C2"):
+        x, y, _ = pads[f"{ref}.1"]
+        mid = (y + pads[f"{ref}.2"][1]) / 2
+        cy = mid + (-1.95 if ref == "R3" else 1.95)
+        code = silk.intersection(box(x - 0.9, cy - 0.5, x + 0.9, cy + 0.5))
+        if len(get_parts(code)) != 3:
+            errors.append(f"Check {ref} EIA code")
+            continue
+        x0, _, x1, _ = code.bounds
+        gaps[ref] = round(code.distance(mask), 4)
+        if abs((x0 + x1) / 2 - x) > 0.01 or not 0.2 <= gaps[ref] <= 0.3:
+            errors.append(f"Check {ref} EIA code position")
+
+    rear = data[".gbo"][0]
+    # Horizontal gaps from D1 and the header GND to the vertical battery labels.
+    spans = [
+        rear.intersection(box(a, -5.9, b, -4.9)).bounds
+        for a, b in [(0, 4.5), (4.5, 7), (10, 12), (12, 17.8)]
+    ]
+    margins = [round(spans[i + 1][0] - spans[i][2], 3) for i in (0, 2)]
+    if not all(1.35 <= g <= 1.4 for g in margins) or abs(margins[0] - margins[1]) > 0.01:
+        errors.append("Check battery legend spacing")
+    links = {}
+    for ref, name in [("JP4", "SDA"), ("JP5", "SCL")]:
+        x, y, _ = pads[f"{ref}.1"]
+        text = rear.intersection(box(x, y - 0.6, x + 3, y + 0.6))
+        opening = data[".gbs"][0].intersection(box(x, y - 0.6, x + 1, y + 0.6))
+        links[name] = round(text.distance(opening), 4)
+        if not 0.2 <= links[name] <= 0.35:
+            errors.append(f"Check {name} legend spacing")
+    return {"eia_to_mask_mm": gaps, "battery_to_headers_mm": margins, "selector_gaps_mm": links}
+
+
 def inspect_plots(native, refill):
     from zipfile import ZipFile
 
@@ -208,15 +247,20 @@ def inspect_plots(native, refill):
             errors.append(f"Check {ref} placement")
     # The round marker connects directly to the RTC side of R4.
     probes = {}
-    for ref, pin, net in [("TP3", "U1.1", "/VBAT"), ("TP1", "U1.7", "/CLKOUT")]:
+    for ref, pin, net, target in [
+        ("TP3", "U1.1", "/VBAT", (-0.325, 1.1875)),
+        ("TP1", "U1.7", "/CLKOUT", (0, -2.2)),
+    ]:
         x, y, probe_net = pads[f"{ref}.1"]
         px, py, pin_net = pads[pin]
-        offset = round(abs(y - py), 4)
-        if x != px or pin_net != probe_net or probe_net != net:
-            errors.append(f"Check {ref} alignment and net")
-        probes[ref] = {"net": probe_net, "pin": pin, "centre_distance_mm": offset}
-    if probes["TP3"]["centre_distance_mm"] != 1.35 or probes["TP1"]["centre_distance_mm"] < 2:
-        errors.append("Check probe distances from U1")
+        # Gerber Y increases upwards. Report offsets in the PCB editor's axes.
+        dx, dy = round(x - px, 5), round(py - y, 5)
+        if (dx, dy) != target or pin_net != probe_net or probe_net != net:
+            errors.append(f"Check {ref} offset and net")
+        probes[ref] = {
+            "net": probe_net, "pin": pin, "offset_mm": [dx, dy],
+            "centre_distance_mm": round(Point(x, y).distance(Point(px, py)), 4),
+        }
     for i, ref in enumerate(["TP5", "TP4", "TP6", "TP7"], 1):
         x, y, net = pads[f"{ref}.1"]
         jx, _, jnet = pads[f"J4.{i}"]
@@ -288,6 +332,7 @@ def inspect_plots(native, refill):
         "drills_mm": counts,
         "headers": headers,
         "probes": probes,
+        "legends": check_legends(data, pads, errors),
         "battery": {"copper_mm": lands, "openings_mm": battery, "pitch_mm": pitch, "gap_mm": gap},
         "copper": nets,
         "layers": checks,

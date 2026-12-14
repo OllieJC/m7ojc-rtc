@@ -2,7 +2,7 @@
   "project": "M7OJC RV3032 RTC",
   "version": "0.1",
   "kicad": "10.0.9",
-  "board_sha256": "58fa671495be3d9b79b54de185e6935ffba40bfdf590dbd8e2c425e08ab2b883",
+  "board_sha256": "7b7a8ddb57324d041439be1328cd5176cdf9792ef6cc450ee925a9f13dcc05c9",
   "status": "REVIEW ONLY",
   "findings": [
     "Project settings missing - KiCad defaults active",
@@ -20,15 +20,15 @@
     "Centroid differs from review"
   ],
   "review_xor_mm2": {
-    "rv3032_xiao-B_Cu.gbl": 199.15372542,
+    "rv3032_xiao-B_Cu.gbl": 199.86827271,
     "rv3032_xiao-B_Mask.gbs": 101.6718839,
     "rv3032_xiao-B_Paste.gbp": 0.0,
-    "rv3032_xiao-B_Silkscreen.gbo": 41.49218853,
+    "rv3032_xiao-B_Silkscreen.gbo": 41.58118366,
     "rv3032_xiao-Edge_Cuts.gm1": 0.66175859,
-    "rv3032_xiao-F_Cu.gtl": 206.17055834,
-    "rv3032_xiao-F_Mask.gts": 96.48551956,
-    "rv3032_xiao-F_Paste.gtp": 25.43014853,
-    "rv3032_xiao-F_Silkscreen.gto": 14.97217168
+    "rv3032_xiao-F_Cu.gtl": 205.38162903,
+    "rv3032_xiao-F_Mask.gts": 95.92941202,
+    "rv3032_xiao-F_Paste.gtp": 24.29717422,
+    "rv3032_xiao-F_Silkscreen.gto": 15.09334008
   },
   "refill_xor_mm2": {
     "rv3032_xiao-F_Cu.gtl": 0.0,
@@ -51,12 +51,39 @@
     "TP3": {
       "net": "/VBAT",
       "pin": "U1.1",
-      "centre_distance_mm": 1.35
+      "offset_mm": [
+        -0.325,
+        1.1875
+      ],
+      "centre_distance_mm": 1.2312
     },
     "TP1": {
       "net": "/CLKOUT",
       "pin": "U1.7",
+      "offset_mm": [
+        0.0,
+        -2.2
+      ],
       "centre_distance_mm": 2.2
+    }
+  },
+  "legends": {
+    "eia_to_mask_mm": {
+      "R1": 0.275,
+      "R2": 0.275,
+      "R3": 0.275,
+      "R4": 0.275,
+      "R5": 0.275,
+      "C1": 0.275,
+      "C2": 0.275
+    },
+    "battery_to_headers_mm": [
+      1.375,
+      1.375
+    ],
+    "selector_gaps_mm": {
+      "SDA": 0.2671,
+      "SCL": 0.2843
     }
   },
   "battery": {
@@ -103,7 +130,7 @@
     "front": {
       "mask_openings": 56,
       "min_web_mm": 0.25,
-      "silk_to_mask_mm": 0.23,
+      "silk_to_mask_mm": 0.275,
       "npth_to_copper_mm": 1.35,
       "untented_vias": []
     },

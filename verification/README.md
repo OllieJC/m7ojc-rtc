@@ -17,10 +17,11 @@ The 1.50 × 1.80 mm pads retain 1.00 mm drills. Minimum annular ring is 0.25 mm.
 
 - [Full board](stats.json) 17.8 × 25 mm. J3 and J4 anchors have 0.50 mm edge clearance. The M2 holes share the centres of the 2.4 mm corner arcs.
 - The 21 mm simulation omits J4, its anchors and both holes. Plated drills and retained copper match the full board. Clearance to the new edge is 0.50 mm front and 0.85 mm rear. Physical fit and cutting tolerances remain untested.
-- All pad assignments match the recovered PCB. TP3 (VBAT) is 1.35 mm below U1 pin 1. TP1 (CLKOUT) is 2.20 mm above pin 7. Distances are centre to centre.
+- All pad assignments match the recovered PCB. TP3 (VBAT) is 0.325 mm left and 1.1875 mm below U1 pin 1. TP1 (CLKOUT) is 2.20 mm above pin 7. Distances are centre to centre.
+- The battery labels clear the header labels by 1.375 mm on each side. SDA and SCL clear the selector openings by 0.267 and 0.284 mm. Each EIA code sits 0.275 mm from its mask opening.
 - The Qwiic test row is 16.35 mm from the VUSB edge. Straight runs from the inner pad edges measure 2.05 mm at J3 and 2.60 mm at J4. No tracks or vias pass behind the contact rows.
 - The plots show one ground network and no split nets. JP4 joins SDA to D4 and JP5 joins SCL to D5 through exposed 0.20 mm links. Alternate links and JP1 are open.
-- Front and rear minimum silk-to-mask gaps are 0.230 and 0.113 mm. Minimum mask webs are 0.25 and 0.20 mm. All 21 vias are tented.
+- Front and rear minimum silk-to-mask gaps are 0.275 and 0.113 mm. Minimum mask webs are 0.25 and 0.20 mm. All 21 vias are tented.
 
 ## Review files
 
