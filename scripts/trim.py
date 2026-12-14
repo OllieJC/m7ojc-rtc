@@ -115,6 +115,8 @@ def shorten(pcb):
     for line in items(pcb, "gr_line"):
         a, b = (items(line, k)[0] for k in ("start", "end"))
         layer = field(line, "layer")
+        if layer == "B.SilkS" and min(a[2], b[2]) > CUT:
+            pcb.remove(line)
         if layer == "Edge.Cuts":
             if a[2] == b[2] == 25:
                 a[1:], b[1:] = [17.8, CUT], [0, CUT]
@@ -142,10 +144,20 @@ def inspect_trim(board, fab, report, cli):
         problems.append("Check VUSB legend")
     name = "RV-3032 RTC\nM7OJC v0.1"
     if not any(
-        t[1] == name and field(t, "layer") == "B.SilkS" and items(t, "at")[0][1:3] == [8.9, 22.6]
+        t[1] == name and field(t, "layer") == "B.SilkS" and items(t, "at")[0][1:3] == [8.9, 22.3]
         for t in legends
     ):
         problems.append("Check rear title")
+    for x in (1.28, 16.52):
+        pins = [t for t in legends if field(t, "layer") == "B.SilkS"]
+        names = [f"D{i}" for i in range(7)] if x == 1.28 else (
+            ["VUSB", "GND", "3V3", "D10", "D9", "D8", "D7"]
+        )
+        column = 3.25 if x == 1.28 else 15.26
+        for i, label in enumerate(names):
+            row = round(1.28 + 2.54 * i, 2)
+            if not any(t[1] == label and items(t, "at")[0][1:3] == [column, row] for t in pins):
+                problems.append(f"Check {label} header legend")
     for layer in ("B.SilkS", "F.SilkS"):
         marks = [
             line for line in items(pcb, "gr_line")

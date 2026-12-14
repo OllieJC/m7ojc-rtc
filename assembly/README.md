@@ -8,4 +8,5 @@
 - Centroids use mm, KiCad absolute origin, negative Y below the top edge, rotation in degrees. J3 faces VUSB. J4 faces outwards between the mounting holes.
 - Leave JP1 open. Retain the JP4 and JP5 factory bridges. Do not populate test points, selectors or wire pads.
 - Rear VBAT and GND lands measure 1.5 × 2.5 mm with a 0.9 mm gap. VBAT feeds R4. J2 pin 1 (VUSB) is unconnected on this PCB.
-- Check XIAO and radio fit, polarity and the first article before a batch.
+- TP3 (VBAT) marks U1 pin 1. TP1 is CLKOUT. Leave both bare.
+- The XIAO body reference extends 1.60 mm beyond the VUSB edge. Check USB, Qwiic and radio fit on a sample.

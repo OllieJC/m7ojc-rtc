@@ -2,9 +2,9 @@
 
 **Hold fabrication.** Resolve the header clearance errors and review the revised plots before ordering.
 
-- Rounded profile, 17.8 x 25 mm on the Edge.Cuts centreline.
+- 17.8 × 25 mm on the Edge.Cuts centreline. Top corner radii 0.38 mm, bottom 2.4 mm.
 - Two layers, 1.0 mm FR-4, 1 oz copper, lead-free HASL, white legends both sides, 5/5 mil capability.
-- Tent both sides of 23 vias (0.30 mm drill). Finish 14 plated header holes at 1.00 mm. Two 2.20 mm non-plated M2 holes on 13 mm centres, concentric with the 2.4 mm corner radii. Hole centres are 2.4 mm from each adjacent edge.
+- Tent both sides of 26 vias (0.30 mm drill). Finish 14 plated header holes at 1.00 mm. Two 2.20 mm non-plated M2 holes on 13 mm centres, concentric with the 2.4 mm corner radii. Hole centres are 2.4 mm from each adjacent edge.
 - Keep JP4 and JP5 pads 2-3 joined by 0.20 mm copper. Leave 1-2 and JP1 open.
 - Confirm rails, fiducials and depanelisation with the supplier.
 

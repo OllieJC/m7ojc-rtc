@@ -160,7 +160,7 @@ def inspect_plots(native, refill):
         if hits[kind] != drills(Path("gerbers") / path.name):
             errors.append(f"{kind} drill data changed")
         counts[kind] = dict(Counter(str(d) for x, y, d in hits[kind].elements()))
-    if counts != {"PTH": {"0.3": 23, "1.0": 14}, "NPTH": {"2.2": 2}}:
+    if counts != {"PTH": {"0.3": 26, "1.0": 14}, "NPTH": {"2.2": 2}}:
         errors.append("Unexpected drill schedule")
 
     nets, pads, issues = connectivity([data[".gtl"], data[".gbl"]], hits["PTH"])
@@ -170,11 +170,27 @@ def inspect_plots(native, refill):
         errors.append("Check mounting hole positions")
     for ref, x in (("J1", 1.28), ("J2", 16.52)):
         for i in range(7):
-            if pads[f"{ref}.{i + 1}"][:2] != (x, round(-2.88 - 2.54 * i, 2)):
+            if pads[f"{ref}.{i + 1}"][:2] != (x, round(-1.28 - 2.54 * i, 2)):
                 errors.append(f"Check {ref} alignment")
     for ref, y in (("J3", -5.275), ("J4", -19.725)):
         if any(pads[f"{ref}.{i}"][1] != y for i in range(1, 5)):
             errors.append(f"Check {ref} placement")
+    # The round marker connects directly to the RTC side of R4.
+    probes = {}
+    for ref, pin, net in [("TP3", "U1.1", "/VBAT"), ("TP1", "U1.7", "/CLKOUT")]:
+        x, y, probe_net = pads[f"{ref}.1"]
+        px, py, pin_net = pads[pin]
+        offset = round(abs(y - py), 4)
+        if x != px or pin_net != probe_net or probe_net != net:
+            errors.append(f"Check {ref} alignment and net")
+        probes[ref] = {"net": probe_net, "pin": pin, "centre_distance_mm": offset}
+    if probes["TP3"]["centre_distance_mm"] != 1.35 or probes["TP1"]["centre_distance_mm"] < 2:
+        errors.append("Check probe distances from U1")
+    for i, ref in enumerate(["TP5", "TP4", "TP6", "TP7"], 1):
+        x, y, net = pads[f"{ref}.1"]
+        jx, _, jnet = pads[f"J4.{i}"]
+        if (x, y, net) != (jx, -16.35, jnet):
+            errors.append(f"Check {ref} alignment with J4")
     lands = []
     for obj in GerberFile.open(data[".gbl"][1]).objects:
         if isinstance(obj.attrs, dict) and obj.attrs.get(".P", ())[:1] == ("W1",):
@@ -239,6 +255,7 @@ def inspect_plots(native, refill):
         "review_xor_mm2": differences,
         "refill_xor_mm2": redrawn,
         "drills_mm": counts,
+        "probes": probes,
         "battery": {"copper_mm": lands, "openings_mm": battery, "pitch_mm": pitch, "gap_mm": gap},
         "copper": nets,
         "layers": checks,

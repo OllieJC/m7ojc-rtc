@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-14T21:37:03",
+    "date": "2026-12-14T21:48:57",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -38,18 +38,18 @@
             "description": "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.3800 mm)",
             "items": [
                 {
-                    "description": "Segment on Edge.Cuts",
+                    "description": "Arc on Edge.Cuts",
                     "pos": {
-                        "x": 0.0,
-                        "y": 22.6
+                        "x": 0.379999,
+                        "y": 0.379999
                     },
-                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
+                    "uuid": "0a047a3e-395e-4611-8cde-d441a8003122"
                 },
                 {
                     "description": "PTH pad 1 [unconnected-(J1-Pad1)] of J1",
                     "pos": {
                         "x": 1.28,
-                        "y": 2.88
+                        "y": 1.28
                     },
                     "uuid": "1a2dd0a4-9d8d-4d6f-913d-f73d96fe1669"
                 }
@@ -72,7 +72,7 @@
                     "description": "PTH pad 2 [unconnected-(J1-Pad2)] of J1",
                     "pos": {
                         "x": 1.28,
-                        "y": 5.42
+                        "y": 3.82
                     },
                     "uuid": "2ef1bf3f-6349-4855-945c-8e5f4426045c"
                 }
@@ -95,7 +95,7 @@
                     "description": "PTH pad 3 [/D2] of J1",
                     "pos": {
                         "x": 1.28,
-                        "y": 7.96
+                        "y": 6.36
                     },
                     "uuid": "c4f4009c-6ffb-49e4-a67b-d464b46b317f"
                 }
@@ -118,7 +118,7 @@
                     "description": "PTH pad 4 [unconnected-(J1-Pad4)] of J1",
                     "pos": {
                         "x": 1.28,
-                        "y": 10.5
+                        "y": 8.9
                     },
                     "uuid": "10b8653b-c942-4ba1-a4a8-9c6bf8b21f70"
                 }
@@ -141,7 +141,7 @@
                     "description": "PTH pad 5 [/D4] of J1",
                     "pos": {
                         "x": 1.28,
-                        "y": 13.04
+                        "y": 11.44
                     },
                     "uuid": "43d2f190-b626-4385-9f6f-faff07e83269"
                 }
@@ -164,7 +164,7 @@
                     "description": "PTH pad 6 [/D5] of J1",
                     "pos": {
                         "x": 1.28,
-                        "y": 15.58
+                        "y": 13.98
                     },
                     "uuid": "5e95eade-5c5a-4770-9d14-2552c7e55700"
                 }
@@ -187,7 +187,7 @@
                     "description": "PTH pad 7 [/D6] of J1",
                     "pos": {
                         "x": 1.28,
-                        "y": 18.12
+                        "y": 16.52
                     },
                     "uuid": "f8bb19e4-18d1-4081-8535-71ca4d52dd58"
                 }
@@ -201,16 +201,16 @@
                 {
                     "description": "Segment on Edge.Cuts",
                     "pos": {
-                        "x": 17.8,
-                        "y": 1.5
+                        "x": 0.38,
+                        "y": 0.0
                     },
-                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
+                    "uuid": "c40e3500-b50c-48b1-abaa-abf479a4c9da"
                 },
                 {
                     "description": "PTH pad 1 [unconnected-(J2-Pad1)] of J2",
                     "pos": {
                         "x": 16.52,
-                        "y": 2.88
+                        "y": 1.28
                     },
                     "uuid": "33759395-1f2e-4f44-b448-3d43f4a8a61f"
                 }
@@ -225,7 +225,7 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 17.8,
-                        "y": 1.5
+                        "y": 0.38
                     },
                     "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
                 },
@@ -233,7 +233,7 @@
                     "description": "PTH pad 2 [/GND] of J2",
                     "pos": {
                         "x": 16.52,
-                        "y": 5.42
+                        "y": 3.82
                     },
                     "uuid": "7597b2f3-da36-4dc5-b90f-403028dc4de3"
                 }
@@ -248,7 +248,7 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 17.8,
-                        "y": 1.5
+                        "y": 0.38
                     },
                     "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
                 },
@@ -256,7 +256,7 @@
                     "description": "PTH pad 3 [/VIN] of J2",
                     "pos": {
                         "x": 16.52,
-                        "y": 7.96
+                        "y": 6.36
                     },
                     "uuid": "1e2e9292-b0be-4451-914d-d373a091ac77"
                 }
@@ -271,7 +271,7 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 17.8,
-                        "y": 1.5
+                        "y": 0.38
                     },
                     "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
                 },
@@ -279,7 +279,7 @@
                     "description": "PTH pad 4 [unconnected-(J2-Pad4)] of J2",
                     "pos": {
                         "x": 16.52,
-                        "y": 10.5
+                        "y": 8.9
                     },
                     "uuid": "2f16b29f-6017-4c8c-8b7d-43c9ba40caf6"
                 }
@@ -294,7 +294,7 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 17.8,
-                        "y": 1.5
+                        "y": 0.38
                     },
                     "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
                 },
@@ -302,7 +302,7 @@
                     "description": "PTH pad 5 [unconnected-(J2-Pad5)] of J2",
                     "pos": {
                         "x": 16.52,
-                        "y": 13.04
+                        "y": 11.44
                     },
                     "uuid": "4c0162dc-7318-40f3-a6d9-9026c6489b09"
                 }
@@ -317,7 +317,7 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 17.8,
-                        "y": 1.5
+                        "y": 0.38
                     },
                     "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
                 },
@@ -325,7 +325,7 @@
                     "description": "PTH pad 6 [unconnected-(J2-Pad6)] of J2",
                     "pos": {
                         "x": 16.52,
-                        "y": 15.58
+                        "y": 13.98
                     },
                     "uuid": "858c0359-9880-4c1d-8c41-61284ca21b83"
                 }
@@ -340,7 +340,7 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 17.8,
-                        "y": 1.5
+                        "y": 0.38
                     },
                     "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
                 },
@@ -348,7 +348,7 @@
                     "description": "PTH pad 7 [/D7] of J2",
                     "pos": {
                         "x": 16.52,
-                        "y": 18.12
+                        "y": 16.52
                     },
                     "uuid": "577c770b-1136-492c-ad83-21d8343b83c7"
                 }
