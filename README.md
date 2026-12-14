@@ -2,7 +2,9 @@
 
 **Engineering review only.** [DRC failed](verification/). The schematic and project settings are missing.
 
-[Front](docs/renders/front.png) · [Rear](docs/renders/rear.png) · [Nine-part assembly](docs/renders/assembly.png)
+17.8 × 25 mm. The VUSB end aligns with the XIAO outline. The 4 mm mounting strip is copper-free. [Trim details](manufacturing/).
+
+[Front](docs/renders/front.png) · [Rear](docs/renders/rear.png) · [Nine-part assembly](docs/renders/assembly.png) · [Trimmed to 21 mm](docs/renders/trimmed.png)
 
 <img src="docs/renders/front.png" width="25%" alt="Bare front"> <img src="docs/renders/rear.png" width="25%" alt="Bare rear"> <img src="docs/renders/assembly.png" width="40%" alt="Assembly without RTC or headers">
 
@@ -14,7 +16,7 @@
 | --- | --- |
 | `make open` | Open the project or standalone PCB |
 | `make check` | Validate and report blockers in `build/verification/` |
-| `make previews` | Render front, rear and 3D views in `build/previews/` |
+| `make previews` | Render front, rear, full and trimmed 3D views in `build/previews/` |
 | `make pcbway` | Export review ZIPs in `build/manufacturing/` and `build/assembly/` |
 
 ## PCBWay review

@@ -1,0 +1,171 @@
+"""Check the removable mounting strip against a temporary 21 mm board."""
+
+import json
+import shutil
+from collections import Counter
+from pathlib import Path
+
+import sexpdata
+from shapely import LineString, Point, box
+
+from plots import artwork, drills
+
+CUT = 21.0
+
+
+def items(node, name):
+    return [x for x in node if isinstance(x, list) and str(x[0]) == name]
+
+
+def field(node, name):
+    return items(node, name)[0][1]
+
+
+def ref(part):
+    return next(p[2] for p in items(part, "property") if p[1] == "Reference")
+
+
+def assignments(board):
+    return Counter(
+        (ref(part), p[1], str(p[2]), field(p, "net") if items(p, "net") else "")
+        for part in items(board, "footprint")
+        for p in items(part, "pad")
+    )
+
+
+def check_routing(pcb, problems):
+    # Protect the full row of signal pads on both layers, including track widths.
+    runs = {}
+    tracks = items(pcb, "segment")
+    parts = {ref(f): f for f in items(pcb, "footprint")}
+    for name, sign in [("J3", 1), ("J4", -1)]:
+        connector = parts[name]
+        _, cx, cy, *rotation = items(connector, "at")[0]
+        if (rotation or [0]) != ([180] if sign == 1 else [0]):
+            problems.append(f"Check {name} orientation")
+        pads = [p for p in items(connector, "pad") if p[1]]
+        if len(pads) != 4:
+            problems.append(f"Check {name} signal pad count")
+            continue
+        lengths = []
+        exits = []
+        bounds = []
+        for pad in pads:
+            _, dx, dy, *_ = items(pad, "at")[0]
+            x, y = round(cx - sign * dx, 6), round(cy - sign * dy, 6)
+            _, width, height = items(pad, "size")[0]
+            half = height / 2
+            bounds.append((x - width / 2, x + width / 2, y + sign * half))
+            for track in tracks:
+                if field(track, "layer") != "F.Cu" or field(track, "net") != field(pad, "net"):
+                    continue
+                a, b = (items(track, k)[0][1:] for k in ("start", "end"))
+                if a[0] == b[0] == x and [x, y] in (a, b):
+                    lengths.append(round(sign * (a[1] + b[1] - 2 * y) - half, 4))
+                    exits.append(track)
+                    break
+        if len(lengths) != 4 or min(lengths) < 2:
+            problems.append(f"Check {name} straight exits")
+        runs[name] = lengths
+        left, right, edges = zip(*bounds)
+        behind = box(min(left), 0, max(right), max(edges)) if sign == 1 else (
+            box(min(left), min(edges), max(right), CUT)
+        )
+        for track in tracks:
+            if track in exits:
+                continue
+            line = LineString([items(track, k)[0][1:] for k in ("start", "end")])
+            if line.distance(behind) < field(track, "width") / 2:
+                problems.append(f"Track behind {name} pads")
+        for via in items(pcb, "via"):
+            if Point(items(via, "at")[0][1:]).distance(behind) < field(via, "size") / 2:
+                problems.append(f"Via behind {name} pads")
+    return runs
+
+
+def shorten(pcb):
+    # Discard only the mounting holes, their circular keepouts and the trim marks.
+    for part in items(pcb, "footprint"):
+        if ref(part) in {"H1", "H2"}:
+            pcb.remove(part)
+    for zone in items(pcb, "zone"):
+        pts = items(items(zone, "polygon")[0], "pts")[0]
+        if items(zone, "keepout") and len(pts) == 65 and min(p[2] for p in pts[1:]) >= 20.6:
+            pcb.remove(zone)
+    for text in items(pcb, "gr_text"):
+        if text[1] == "TRIM":
+            pcb.remove(text)
+    for arc in items(pcb, "gr_arc"):
+        if field(arc, "layer") == "Edge.Cuts" and items(arc, "mid")[0][2] > CUT:
+            pcb.remove(arc)
+    for line in items(pcb, "gr_line"):
+        a, b = (items(line, k)[0] for k in ("start", "end"))
+        layer = field(line, "layer")
+        if layer in {"F.SilkS", "B.SilkS"} and a[2] == b[2] == CUT:
+            pcb.remove(line)
+        if layer == "Edge.Cuts":
+            if a[2] == b[2] == 25:
+                a[1:], b[1:] = [17.8, CUT], [0, CUT]
+            for point in (a, b):
+                if point[2] > CUT:
+                    point[2] = CUT
+
+
+def findings(drc):
+    return Counter(
+        (v["severity"], v["type"], v["description"], tuple(sorted(i["uuid"] for i in v["items"])))
+        for v in drc["violations"]
+    )
+
+
+def inspect_trim(board, fab, report, cli):
+    problems = []
+    pcb = sexpdata.loads(board.read_text())
+    original = sexpdata.loads((Path("project/design") / board.name).read_text())
+    same = assignments(original) == assignments(pcb)
+    if not same:
+        problems.append("Pad assignments differ from the recovered PCB")
+    legends = items(pcb, "gr_text")
+    if {field(t, "layer") for t in legends if t[1] == "VUSB"} != {"F.Fab", "B.SilkS"}:
+        problems.append("Check VUSB legend")
+    for layer in ("B.SilkS", "F.SilkS"):
+        marks = [
+            line for line in items(pcb, "gr_line")
+            if field(line, "layer") == layer
+            and all(items(line, k)[0][2] == CUT for k in ("start", "end"))
+        ]
+        if len(marks) != 14:
+            problems.append(f"Check {layer} trim line")
+    runs = check_routing(pcb, problems)
+    stage = fab.parent / "trimmed"
+    shutil.copytree(board.parent, stage, ignore=shutil.ignore_patterns("*.kicad_prl", "*-backups"))
+    test = stage / board.name
+    shorten(pcb)
+    test.write_text(sexpdata.dumps(pcb))
+    result = {"cut_from_vusb_mm": CUT, "pad_assignments_match_original": same, "straight_exits_mm": runs}
+    for mode, flags in (("saved", []), ("refill", ["--refill-zones"])):
+        output = stage / "trim.json"
+        cli("pcb", "drc", "--severity-all", "--all-track-errors", "--format", "json",
+            *flags, "-o", output, test)
+        check = json.loads(output.read_text())
+        full = json.loads((report / f"drc-{mode}.json").read_text())
+        extra = sum((findings(check) - findings(full)).values())
+        opens = len(check["unconnected_items"])
+        result[mode] = {"violations": len(check["violations"]), "additional": extra, "opens": opens}
+        if extra or opens:
+            problems.append(f"Check trimmed PCB - {mode}")
+    cli("pcb", "export", "gerbers", "-l", "F.Cu,B.Cu", "--check-zones", "-o", str(stage) + "/", test)
+    cli("pcb", "export", "drill", "--excellon-separate-th", "-o", str(stage) + "/", test)
+    plated = next(fab.glob("*-PTH.drl"))
+    result["plated_drills_identical"] = drills(plated) == drills(stage / plated.name)
+    if not result["plated_drills_identical"]:
+        problems.append("Plated holes changed on trim")
+    for side in ("gtl", "gbl"):
+        path = next(fab.glob("*." + side))
+        area = artwork(path)
+        margin = round(CUT + area.bounds[1], 6)
+        delta = round(area.symmetric_difference(artwork(stage / path.name)).area, 8)
+        result[side] = {"copper_to_cut_mm": margin, "refilled_trim_xor_mm2": delta}
+        if margin < 0.5 or delta:
+            problems.append(f"Check {side} copper at trim")
+    return result, problems

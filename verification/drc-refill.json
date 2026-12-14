@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-14T20:39:20",
+    "date": "2026-12-14T21:16:39",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -35,136 +35,21 @@
     "unconnected_items": [],
     "violations": [
         {
-            "description": "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.2750 mm)",
-            "items": [
-                {
-                    "description": "Segment on Edge.Cuts",
-                    "pos": {
-                        "x": 17.8,
-                        "y": 2.4
-                    },
-                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
-                },
-                {
-                    "description": "Via [/GND] on F.Cu - B.Cu",
-                    "pos": {
-                        "x": 17.2,
-                        "y": 4.7
-                    },
-                    "uuid": "1fa5fa09-75c4-5ebf-9e5c-a7e602e07da6"
-                }
-            ],
-            "severity": "error",
-            "type": "copper_edge_clearance"
-        },
-        {
-            "description": "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.2750 mm)",
-            "items": [
-                {
-                    "description": "Segment on Edge.Cuts",
-                    "pos": {
-                        "x": 16.3,
-                        "y": 25.0
-                    },
-                    "uuid": "c40e3500-b50c-48b1-abaa-abf479a4c9da"
-                },
-                {
-                    "description": "Via [/GND] on F.Cu - B.Cu",
-                    "pos": {
-                        "x": 3.4,
-                        "y": 24.4
-                    },
-                    "uuid": "236f72a5-7774-5319-908e-2d9120eb1960"
-                }
-            ],
-            "severity": "error",
-            "type": "copper_edge_clearance"
-        },
-        {
-            "description": "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.3924 mm)",
-            "items": [
-                {
-                    "description": "Arc on Edge.Cuts",
-                    "pos": {
-                        "x": 16.3,
-                        "y": 23.5
-                    },
-                    "uuid": "0a047a3e-395e-4611-8cde-d441a8003122"
-                },
-                {
-                    "description": "Via [/GND] on F.Cu - B.Cu",
-                    "pos": {
-                        "x": 17.0,
-                        "y": 23.85
-                    },
-                    "uuid": "54af495c-c2d2-55a6-ab8b-dc25fa91dbac"
-                }
-            ],
-            "severity": "error",
-            "type": "copper_edge_clearance"
-        },
-        {
-            "description": "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.3250 mm)",
-            "items": [
-                {
-                    "description": "Segment on Edge.Cuts",
-                    "pos": {
-                        "x": 2.4,
-                        "y": 0.0
-                    },
-                    "uuid": "403daa3f-2edf-4e83-9586-62ac6a1fdd5a"
-                },
-                {
-                    "description": "Pad [<no net>] of J3 on F.Cu",
-                    "pos": {
-                        "x": 11.7,
-                        "y": 1.225
-                    },
-                    "uuid": "8ae13cee-5b46-4a13-abe9-aafcdde4fb8b"
-                }
-            ],
-            "severity": "error",
-            "type": "copper_edge_clearance"
-        },
-        {
-            "description": "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.3250 mm)",
-            "items": [
-                {
-                    "description": "Segment on Edge.Cuts",
-                    "pos": {
-                        "x": 2.4,
-                        "y": 0.0
-                    },
-                    "uuid": "403daa3f-2edf-4e83-9586-62ac6a1fdd5a"
-                },
-                {
-                    "description": "Pad [<no net>] of J3 on F.Cu",
-                    "pos": {
-                        "x": 6.1,
-                        "y": 1.225
-                    },
-                    "uuid": "0a6f0a64-2dfd-4833-b13a-859a0ebedceb"
-                }
-            ],
-            "severity": "error",
-            "type": "copper_edge_clearance"
-        },
-        {
             "description": "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.3800 mm)",
             "items": [
                 {
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 0.0,
-                        "y": 23.5
+                        "y": 22.6
                     },
-                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
+                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
                 },
                 {
                     "description": "PTH pad 1 [unconnected-(J1-Pad1)] of J1",
                     "pos": {
                         "x": 1.28,
-                        "y": 7.0
+                        "y": 2.88
                     },
                     "uuid": "1a2dd0a4-9d8d-4d6f-913d-f73d96fe1669"
                 }
@@ -179,15 +64,15 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 0.0,
-                        "y": 23.5
+                        "y": 22.6
                     },
-                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
+                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
                 },
                 {
                     "description": "PTH pad 2 [unconnected-(J1-Pad2)] of J1",
                     "pos": {
                         "x": 1.28,
-                        "y": 9.54
+                        "y": 5.42
                     },
                     "uuid": "2ef1bf3f-6349-4855-945c-8e5f4426045c"
                 }
@@ -202,15 +87,15 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 0.0,
-                        "y": 23.5
+                        "y": 22.6
                     },
-                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
+                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
                 },
                 {
                     "description": "PTH pad 3 [/D2] of J1",
                     "pos": {
                         "x": 1.28,
-                        "y": 12.08
+                        "y": 7.96
                     },
                     "uuid": "c4f4009c-6ffb-49e4-a67b-d464b46b317f"
                 }
@@ -225,15 +110,15 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 0.0,
-                        "y": 23.5
+                        "y": 22.6
                     },
-                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
+                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
                 },
                 {
                     "description": "PTH pad 4 [unconnected-(J1-Pad4)] of J1",
                     "pos": {
                         "x": 1.28,
-                        "y": 14.62
+                        "y": 10.5
                     },
                     "uuid": "10b8653b-c942-4ba1-a4a8-9c6bf8b21f70"
                 }
@@ -248,15 +133,15 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 0.0,
-                        "y": 23.5
+                        "y": 22.6
                     },
-                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
+                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
                 },
                 {
                     "description": "PTH pad 5 [/D4] of J1",
                     "pos": {
                         "x": 1.28,
-                        "y": 17.16
+                        "y": 13.04
                     },
                     "uuid": "43d2f190-b626-4385-9f6f-faff07e83269"
                 }
@@ -271,15 +156,15 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 0.0,
-                        "y": 23.5
+                        "y": 22.6
                     },
-                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
+                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
                 },
                 {
                     "description": "PTH pad 6 [/D5] of J1",
                     "pos": {
                         "x": 1.28,
-                        "y": 19.7
+                        "y": 15.58
                     },
                     "uuid": "5e95eade-5c5a-4770-9d14-2552c7e55700"
                 }
@@ -294,15 +179,15 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 0.0,
-                        "y": 23.5
+                        "y": 22.6
                     },
-                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
+                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
                 },
                 {
                     "description": "PTH pad 7 [/D6] of J1",
                     "pos": {
                         "x": 1.28,
-                        "y": 22.24
+                        "y": 18.12
                     },
                     "uuid": "f8bb19e4-18d1-4081-8535-71ca4d52dd58"
                 }
@@ -317,15 +202,15 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 17.8,
-                        "y": 2.4
+                        "y": 1.5
                     },
-                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
+                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
                 },
                 {
                     "description": "PTH pad 1 [unconnected-(J2-Pad1)] of J2",
                     "pos": {
                         "x": 16.52,
-                        "y": 7.0
+                        "y": 2.88
                     },
                     "uuid": "33759395-1f2e-4f44-b448-3d43f4a8a61f"
                 }
@@ -340,15 +225,15 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 17.8,
-                        "y": 2.4
+                        "y": 1.5
                     },
-                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
+                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
                 },
                 {
                     "description": "PTH pad 2 [/GND] of J2",
                     "pos": {
                         "x": 16.52,
-                        "y": 9.54
+                        "y": 5.42
                     },
                     "uuid": "7597b2f3-da36-4dc5-b90f-403028dc4de3"
                 }
@@ -363,15 +248,15 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 17.8,
-                        "y": 2.4
+                        "y": 1.5
                     },
-                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
+                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
                 },
                 {
                     "description": "PTH pad 3 [/VIN] of J2",
                     "pos": {
                         "x": 16.52,
-                        "y": 12.08
+                        "y": 7.96
                     },
                     "uuid": "1e2e9292-b0be-4451-914d-d373a091ac77"
                 }
@@ -386,15 +271,15 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 17.8,
-                        "y": 2.4
+                        "y": 1.5
                     },
-                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
+                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
                 },
                 {
                     "description": "PTH pad 4 [unconnected-(J2-Pad4)] of J2",
                     "pos": {
                         "x": 16.52,
-                        "y": 14.62
+                        "y": 10.5
                     },
                     "uuid": "2f16b29f-6017-4c8c-8b7d-43c9ba40caf6"
                 }
@@ -409,15 +294,15 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 17.8,
-                        "y": 2.4
+                        "y": 1.5
                     },
-                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
+                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
                 },
                 {
                     "description": "PTH pad 5 [unconnected-(J2-Pad5)] of J2",
                     "pos": {
                         "x": 16.52,
-                        "y": 17.16
+                        "y": 13.04
                     },
                     "uuid": "4c0162dc-7318-40f3-a6d9-9026c6489b09"
                 }
@@ -432,15 +317,15 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 17.8,
-                        "y": 2.4
+                        "y": 1.5
                     },
-                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
+                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
                 },
                 {
                     "description": "PTH pad 6 [unconnected-(J2-Pad6)] of J2",
                     "pos": {
                         "x": 16.52,
-                        "y": 19.7
+                        "y": 15.58
                     },
                     "uuid": "858c0359-9880-4c1d-8c41-61284ca21b83"
                 }
@@ -455,63 +340,17 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 17.8,
-                        "y": 2.4
+                        "y": 1.5
                     },
-                    "uuid": "d2bd5584-8721-4a06-8205-ce9e1c063079"
+                    "uuid": "0191c033-9ca8-4f70-97d4-f88f49f5289a"
                 },
                 {
                     "description": "PTH pad 7 [/D7] of J2",
                     "pos": {
                         "x": 16.52,
-                        "y": 22.24
+                        "y": 18.12
                     },
                     "uuid": "577c770b-1136-492c-ad83-21d8343b83c7"
-                }
-            ],
-            "severity": "error",
-            "type": "copper_edge_clearance"
-        },
-        {
-            "description": "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.3250 mm)",
-            "items": [
-                {
-                    "description": "Segment on Edge.Cuts",
-                    "pos": {
-                        "x": 16.3,
-                        "y": 25.0
-                    },
-                    "uuid": "c40e3500-b50c-48b1-abaa-abf479a4c9da"
-                },
-                {
-                    "description": "Pad [<no net>] of J4 on F.Cu",
-                    "pos": {
-                        "x": 6.1,
-                        "y": 23.775
-                    },
-                    "uuid": "1ab7023d-747d-450c-b5cb-ed9385cde561"
-                }
-            ],
-            "severity": "error",
-            "type": "copper_edge_clearance"
-        },
-        {
-            "description": "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.3250 mm)",
-            "items": [
-                {
-                    "description": "Segment on Edge.Cuts",
-                    "pos": {
-                        "x": 16.3,
-                        "y": 25.0
-                    },
-                    "uuid": "c40e3500-b50c-48b1-abaa-abf479a4c9da"
-                },
-                {
-                    "description": "Pad [<no net>] of J4 on F.Cu",
-                    "pos": {
-                        "x": 11.7,
-                        "y": 23.775
-                    },
-                    "uuid": "b6a26851-821b-41d6-a08c-91e654465e3d"
                 }
             ],
             "severity": "error",

@@ -1,34 +1,25 @@
 # M7OJC RV3032 RTC 0.1 - 14 December 2026
 
-**Hold fabrication and assembly.** KiCad 10.0.9 used default constraints because the project settings are missing. No layout or electrical edits.
+**Hold fabrication and assembly.** KiCad 10.0.9 used default rules. The schematic and project settings remain missing. ERC and schematic parity are blocked.
 
-| Check | Result |
-| --- | --- |
-| ERC and schematic parity | Blocked. No schematic. Empty parity lists do not indicate a pass. |
-| [Original board](drc-original.json) | 23 edge errors, 24 missing-library warnings, no unconnected items |
-| [Saved fills](drc-saved.json) | 23 edge errors, no warnings or unconnected items after footprint extraction |
-| [In-memory refill](drc-refill.json) | 21 edge errors, no warnings or unconnected items |
-| [Board statistics](stats.json) | 17.8 x 25 mm, 1 mm thick, minimum track 0.20 mm |
-
-## Edge clearance
-
-KiCad requires 0.50 mm by default. Confirm the original constraints and fabrication limits before changing anything.
-
-| Copper | Count | Measured mm |
+| Board | Edge errors | Unconnected |
 | --- | ---: | ---: |
-| J1 and J2 plated pads | 14 | 0.3800 |
-| J3 and J4 anchor pads | 4 | 0.3250 |
-| Ground vias | 3 | 0.2750 to 0.3924 |
-| Ground pours | 2 | 0.2505 |
+| [Recovered](drc-original.json) | 23 | 0 |
+| [Revised, saved fills](drc-saved.json) | 14 | 0 |
+| [Revised, refilled](drc-refill.json) | 14 | 0 |
+| [Simulated trim, saved and refilled](checks.json) | 14 | 0 |
 
-Refilling changes 8.796 mm² front and 11.245 mm² rear. The native review exports retain the saved pours.
+All remaining errors are J1 and J2 pad clearances to the side edges. Measured 0.38 mm against the 0.50 mm default. Confirm the original limits and supplier capability before release.
 
-## [Plot and assembly checks](checks.json)
+## [Trim and connectivity](checks.json)
 
-- Eight Gerber layers match the review geometry. Front mask differs by 0.00943 mm² at TP1 and TP3. The two openings use 24 edges each instead of 96. Review their size before release.
-- Plotted copper has one ground network and no split named nets. JP4 joins SDA to D4 and JP5 joins SCL to D5 through exposed 0.20 mm necks. Alternate links and JP1 are open.
-- Front and rear minimum silk-to-mask gaps are 0.165 and 0.185 mm. Minimum mask webs are 0.25 and 0.20 mm. All 36 via lands are tented.
-- Drill positions and diameters match for 36 vias, 14 headers and two mounting holes.
-- KiCad IPC-2581 BOM groups and native positions agree with the original five purchasing lines and nine top placements. Purchasing details come from the supplied BOM. The separate stencil retains 26 of 34 paste apertures.
+- [Full board](stats.json) 17.8 × 25 mm. Removing the 4 mm strip leaves both sockets, identical plated drills and zero copper difference on either layer. Minimum copper distance to the cut is 0.775 mm. Physical fit and cutting tolerances remain untested.
+- All pad assignments match the recovered PCB. Eight Qwiic traces run straight inwards for 2.025 to 2.075 mm from the inner pad edges. No tracks or vias pass behind the contact rows.
+- The plots show one ground network and no split nets. JP4 joins SDA to D4 and JP5 joins SCL to D5 through exposed 0.20 mm links. Alternate links and JP1 are open.
+- Front and rear minimum silk-to-mask gaps are 0.255 and 0.175 mm. Minimum mask webs are 0.25 and 0.20 mm. All 21 vias are tented.
 
-Comparison uses Gerber polygon differences in mm², X2 nets linked through plated holes and Excellon hit counts by position and diameter. [PCBWay file requirements](https://www.pcbway.com/assembly-file-requirements.html).
+## Review files
+
+Both pours reproduce exactly after refill. The new outline, routing and placements change eight Gerber layers, both drill files and the centroid against the [archive](../gerbers/). Rear paste remains empty. Use matching native packages only.
+
+The RTC-excluded BOM retains five purchasing lines and nine top placements. The stencil retains 26 of 34 apertures. [PCBWay file requirements](https://www.pcbway.com/assembly-file-requirements.html).

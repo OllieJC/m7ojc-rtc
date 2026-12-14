@@ -156,11 +156,32 @@ def inspect_plots(native, refill):
         if hits[kind] != drills(Path("gerbers") / path.name):
             errors.append(f"{kind} drill data changed")
         counts[kind] = dict(Counter(str(d) for x, y, d in hits[kind].elements()))
-    if counts != {"PTH": {"0.3": 36, "1.0": 14}, "NPTH": {"2.2": 2}}:
+    if counts != {"PTH": {"0.3": 21, "1.0": 14}, "NPTH": {"2.2": 2}}:
         errors.append("Unexpected drill schedule")
 
     nets, pads, issues = connectivity([data[".gtl"], data[".gbl"]], hits["PTH"])
     errors.extend(issues)
+    mounting = [(2.4, -23.0, 2.2), (15.4, -23.0, 2.2)]
+    if hits["NPTH"] != Counter(mounting):
+        errors.append("Check mounting hole positions")
+    for ref, x in (("J1", 1.28), ("J2", 16.52)):
+        for i in range(7):
+            if pads[f"{ref}.{i + 1}"][:2] != (x, round(-2.88 - 2.54 * i, 2)):
+                errors.append(f"Check {ref} alignment")
+    lands = []
+    for obj in GerberFile.open(data[".gbl"][1]).objects:
+        if isinstance(obj.attrs, dict) and obj.attrs.get(".P", ())[:1] == ("W1",):
+            (x0, y0), (x1, y1) = obj.bounding_box(MM)
+            lands.append([round(x1 - x0, 4), round(y1 - y0, 4)])
+    battery = []
+    for pin in ("W1.1", "W1.2"):
+        x, y, _ = pads[pin]
+        [opening] = [g for g in get_parts(data[".gbs"][0]) if g.covers(Point(x, y))]
+        x0, y0, x1, y1 = opening.bounds
+        battery.append([round(x1 - x0, 4), round(y1 - y0, 4)])
+    pitch = round(Point(pads["W1.1"][:2]).distance(Point(pads["W1.2"][:2])), 4)
+    if lands != [[2.5, 1.5]] * 2 or battery != [[2.6, 1.6]] * 2 or pitch != 3.4:
+        errors.append("Check battery pad dimensions")
     checks = {}
     for side in ("t", "b"):
         cu, mask, silk = (data[".g" + side + ext][0] for ext in "lso")
@@ -206,6 +227,7 @@ def inspect_plots(native, refill):
         "review_xor_mm2": differences,
         "refill_xor_mm2": redrawn,
         "drills_mm": counts,
+        "battery": {"copper_mm": lands, "openings_mm": battery, "pitch_mm": pitch},
         "copper": nets,
         "layers": checks,
         "links": links,

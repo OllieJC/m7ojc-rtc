@@ -13,6 +13,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import sexpdata
 from PIL import Image
 from plots import inspect_plots
+from trim import inspect_trim, items, shorten
 
 from assembly import assemble, require
 
@@ -35,22 +36,19 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def fields(item, name):
-    return [x for x in item if isinstance(x, list) and str(x[0]) == name]
-
-
 def render(board, work):
     # Resolve only the nine assembly models in a scratch copy. Board bytes stay intact.
     contents = sexpdata.loads(board.read_text())
     models = {}
-    for footprint in fields(contents, "footprint"):
-        props = {p[1]: p[2] for p in fields(footprint, "property")}
-        for model in fields(footprint, "model"):
+    for footprint in items(contents, "footprint"):
+        props = {p[1]: p[2] for p in items(footprint, "property")}
+        for model in items(footprint, "model"):
             models[props["Reference"]] = model[1]
     views = [
         ("front", "top", "0,0,0", 1440, 1960, "0.88"),
         ("rear", "bottom", "0,0,0", 1440, 1960, "0.88"),
         ("assembly", "top", "-33,0,28", 2048, 2048, "0.84"),
+        ("trimmed", "top", "-33,0,28", 2048, 2048, "0.71"),
     ]
     stage = work / "render"
     stage.mkdir()
@@ -67,6 +65,9 @@ def render(board, work):
                 require(".." not in relative.parts, "Unexpected model path")
                 (stage / relative).parent.mkdir(exist_ok=True)
                 shutil.copyfile(board.parent / relative, stage / relative)
+        if name == "trimmed":
+            shorten(contents)
+            pcb.write_text(sexpdata.dumps(contents))
         out = stage / f"{name}.png"
         print(f"Rendering {name}", flush=True)
         cli(
@@ -210,10 +211,14 @@ def evaluate(board, work, packages, version):
         board,
     )
     results, issues = inspect_plots(fab, refill)
+    results["trim"], trim_issues = inspect_trim(board, fab, report, cli)
+    problems.extend(trim_issues)
     problems.extend(issues)
     parts = assemble(xml, pos, fab / f"{STEM}-F_Paste.gtp", asm)
-    if not parts["bom_matches_review"] or not parts["centroid_matches_review"]:
-        problems.append("Assembly data changed")
+    if not parts["bom_matches_review"]:
+        problems.append("BOM differs from review")
+    if not parts["centroid_matches_review"]:
+        problems.append("Centroid differs from review")
     summary = report / "checks.json"
     summary.write_text(
         json.dumps(
