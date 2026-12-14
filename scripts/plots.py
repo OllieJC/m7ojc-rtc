@@ -252,14 +252,32 @@ def check_legends(data, pads, errors):
                 or abs((x0 + x1) / 2 - cx) > 0.01 or not x0 < px < x1
                 or header_gaps[name] < 0.2 or label.distance(mask) < 0.2):
             errors.append(f"Check front {name} size, alignment and header clearance")
-    key = silk.intersection(box(3.5, -24, 5.5, -19))
-    upper = key.intersection(box(3.5, -21, 5.5, -19))
-    lower = key.intersection(box(3.5, -24, 5.5, -21))
-    cut_gap = round(key.distance(LineString([(0, -21), (17.8, -21)])), 4)
-    hole_gap = round(Point(2.4, -22.6).distance(key) - 1.1, 4)
-    if (len(get_parts(upper)) != 3 or len(get_parts(lower)) != 5 or cut_gap < 0.2
-            or hole_gap < 0.5 or key.distance(mask) < 0.5):
-        errors.append("Check vertical EIA Codes between H1 and J4")
+
+    def front_label(name, x, y, half_width, count, height=0.8):
+        label = silk.intersection(box(x - half_width, y - 0.6, x + half_width, y + 0.6))
+        x0, y0, x1, y1 = label.bounds
+        if (len(get_parts(label)) != count or round(y1 - y0, 3) != height
+                or abs((x0 + x1) / 2 - x) > 0.01 or abs((y0 + y1) / 2 - y) > 0.01
+                or label.distance(mask) < 0.5):
+            errors.append(f"Check front {name} position and clearance")
+        return round(label.distance(mask), 4)
+
+    j3_mid = (pads["J3.1"][0] + pads["J3.4"][0]) / 2
+    key_gap = front_label("EIA Codes", j3_mid, -7.15, 2.5, 8)
+    rtc_gap = front_label("RTC", 13.35, pads["J4.1"][1] + 0.75, 1.2, 3, height=1.0)
+    # Physical order differs from the numerical order of the test points.
+    test_labels = {}
+    for letter, ref, expected in [
+        ("G", "TP5", "/GND"), ("V", "TP4", "/VIN"),
+        ("D", "TP6", "/SDA"), ("C", "TP7", "/SCL"),
+    ]:
+        x, y, net = pads[f"{ref}.1"]
+        if net != expected:
+            errors.append(f"Check {ref} net for {letter}")
+        clearance = front_label(letter, x, y - 1.6, 0.45, 1)
+        test_labels[letter] = {"pad": ref, "net": net, "to_mask_mm": clearance}
+    if not silk.intersection(box(0, -25, 17.8, -21)).is_empty:
+        errors.append("Unexpected front legend on removable end")
     no_bat = rear.intersection(box(8.5, -3, 11, -0.65))
     if len(get_parts(no_bat)) != 5 or no_bat.distance(data[".gbs"][0]) < 0.25:
         errors.append("Check two-line NO BAT legend beside JP2")
@@ -271,8 +289,8 @@ def check_legends(data, pads, errors):
     return {
         "eia_to_mask_mm": gaps, "battery_to_headers_mm": margins, "selector_gaps_mm": links,
         "d2_to_jp1_mm": d2_gap, "label_to_header_mm": header_gaps,
-        "eia_key_to_mask_mm": round(key.distance(mask), 4),
-        "eia_key_to_hole_mm": hole_gap, "eia_key_to_cut_mm": cut_gap,
+        "eia_key_to_mask_mm": key_gap, "rtc_to_mask_mm": rtc_gap,
+        "test_labels": test_labels,
         "no_bat_to_mask_mm": round(no_bat.distance(data[".gbs"][0]), 4),
     }
 

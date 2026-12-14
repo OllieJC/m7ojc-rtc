@@ -109,15 +109,6 @@ def shorten(pcb):
     for group in items(pcb, "group"):
         if group[1] == "Rear legend":
             pcb.remove(group)
-        elif group[1] == "EIA Codes":
-            # The optional cut falls in the space between the two words.
-            members = items(group, "members")[0]
-            for line in items(pcb, "gr_line"):
-                key = field(line, "uuid")
-                if key in members and min(items(line, k)[0][2] for k in ("start", "end")) > CUT:
-                    members.remove(key)
-                    pcb.remove(line)
-            group[1] = "EIA"
     for text in items(pcb, "gr_text"):
         if field(text, "layer") == "B.SilkS" and items(text, "at")[0][2] > CUT:
             pcb.remove(text)
@@ -172,7 +163,7 @@ def inspect_trim(board, fab, report, cli):
             problems.append(f"Check {ref(part)} castellated pad types")
     legends = items(pcb, "gr_text")
     groups = {g[1] for g in items(pcb, "group")}
-    if not {"D0", "VUSB", "EIA Codes"} <= groups:
+    if not {"D0", "VUSB", "EIA Codes", "RTC", "G V D C"} <= groups:
         problems.append("Check grouped front legends")
     for name in ("D0", "VUSB"):
         layers = {field(t, "layer") for t in legends if t[1] == name}

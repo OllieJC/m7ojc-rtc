@@ -2,7 +2,7 @@
   "project": "M7OJC RV3032 RTC",
   "version": "0.1",
   "kicad": "10.0.9",
-  "board_sha256": "4f8ca9946375d021970c53adfe8b00e2ec9c0de705434b2fe917cabc37ce48aa",
+  "board_sha256": "b9132634ca84c927518f67e28219d777ee945f2de98e89475738beb8e6c647ff",
   "status": "REVIEW ONLY",
   "findings": [
     "Project settings missing - KiCad defaults active",
@@ -29,7 +29,7 @@
     "rv3032_xiao-F_Cu.gtl": 239.27315329,
     "rv3032_xiao-F_Mask.gts": 124.80528003,
     "rv3032_xiao-F_Paste.gtp": 24.44844393,
-    "rv3032_xiao-F_Silkscreen.gto": 15.22937489
+    "rv3032_xiao-F_Silkscreen.gto": 17.39353596
   },
   "refill_xor_mm2": {
     "rv3032_xiao-F_Cu.gtl": 0.0,
@@ -112,9 +112,30 @@
       "D0": 0.21,
       "VUSB": 0.21
     },
-    "eia_key_to_mask_mm": 0.5285,
-    "eia_key_to_hole_mm": 0.5751,
-    "eia_key_to_cut_mm": 0.24,
+    "eia_key_to_mask_mm": 0.65,
+    "rtc_to_mask_mm": 1.4045,
+    "test_labels": {
+      "G": {
+        "pad": "TP5",
+        "net": "/GND",
+        "to_mask_mm": 0.55
+      },
+      "V": {
+        "pad": "TP4",
+        "net": "/VIN",
+        "to_mask_mm": 0.55
+      },
+      "D": {
+        "pad": "TP6",
+        "net": "/SDA",
+        "to_mask_mm": 0.55
+      },
+      "C": {
+        "pad": "TP7",
+        "net": "/SCL",
+        "to_mask_mm": 0.55
+      }
+    },
     "no_bat_to_mask_mm": 0.4071
   },
   "battery": {
