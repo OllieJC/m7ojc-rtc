@@ -5,3 +5,4 @@
 *.step -text
 *.zip binary
 *.png binary
+*.pdf binary
