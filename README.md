@@ -2,11 +2,16 @@
 
 **Engineering review only.** [PCB DRC passed](verification/) with KiCad defaults. The schematic and project settings are missing.
 
-17.8 × 25 mm. The XIAO header grid starts 2.88 mm from the VUSB edge, 1.28 mm from each side. The [21 mm option](manufacturing/) omits J4 and both mounting holes.
+17.8 × 25 mm. The 14 XIAO through-holes start 2.88 mm from the VUSB edge and 1.28 mm from each side. Each pin also has a castellated edge pad. The [21 mm option](manufacturing/) omits J4 and both mounting holes.
 
-[Front](docs/renders/front.png) · [Rear](docs/renders/rear.png) · [Nine-part assembly](docs/renders/assembly.png) · [21 mm without J4](docs/renders/trimmed.png)
+[Bare front](docs/renders/front.png) · [Fitted front](docs/renders/fitted.png) · [Rear](docs/renders/rear.png) · [With RTC](docs/renders/assembly.png) · [Without RTC](docs/renders/assembly-no-rtc.png) · [21 mm without J4](docs/renders/trimmed.png)
 
-<img src="docs/renders/front.png" width="25%" alt="Bare front"> <img src="docs/renders/rear.png" width="25%" alt="Bare rear"> <img src="docs/renders/assembly.png" width="40%" alt="Assembly without RTC or headers">
+<img src="docs/renders/fitted.png" width="25%" alt="Populated front"> <img src="docs/renders/rear.png" width="25%" alt="Bare rear"> <img src="docs/renders/assembly.png" width="40%" alt="Assembly with nominal RTC model">
+
+## [Configuration](assembly/#configuration)
+
+- JP2 open for a battery. Bridge NO BAT only with W1 empty for a 10 kΩ pull-down.
+- JP4/JP5 select D4/D5 or D6/D7 for SDA/SCL. Cut the default links before switching.
 
 ## Development
 
@@ -22,9 +27,10 @@
 ## PCBWay review
 
 - [Fabrication](manufacturing/native/M7OJC_RV3032_RTC_0.1_PCBWay_Fab_REVIEW.zip) · [Specification](manufacturing/)
-- [Assembly without RTC](assembly/native/M7OJC_RV3032_RTC_0.1_PCBWay_No_RTC_REVIEW.zip) · [Placement diagram](assembly/native/Top_No_RTC.svg) · [Instructions](assembly/)
+- [Assembly with RTC](assembly/native/M7OJC_RV3032_RTC_0.1_PCBWay_With_RTC_REVIEW.zip) · [BOM](assembly/native/BOM_With_RTC.csv) · [Centroid](assembly/native/Centroid_With_RTC.csv) · [Placement diagram](assembly/native/Top_With_RTC.svg)
+- [Assembly without RTC](assembly/native/M7OJC_RV3032_RTC_0.1_PCBWay_No_RTC_REVIEW.zip) · [BOM](assembly/native/BOM_No_RTC.csv) · [Centroid](assembly/native/Centroid_No_RTC.csv) · [Placement diagram](assembly/native/Top_No_RTC.svg)
 
-The full paste layer includes U1. The assembly ZIP has a separate stencil excluding U1.
+Use the stencil in the selected assembly ZIP. See [assembly instructions](assembly/).
 
 ## Original CompactLegends downloads
 

@@ -49,7 +49,7 @@
 			)
 		)
 	)
-	(property "Assembly" "Bare PCB solder bridge; normally open. Close only if D2 is free. No purchased component or paste."
+	(property "Assembly" "Normally open rear solder link. No paste."
 		(at 0 0 0)
 		(layer "F.SilkS")
 		(hide yes)

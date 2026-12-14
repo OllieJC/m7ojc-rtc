@@ -37,7 +37,7 @@ def digest(path):
 
 
 def render(board, work):
-    # Resolve only the nine assembly models in a scratch copy. Board bytes stay intact.
+    # Resolve assembly models in a scratch copy. Board bytes stay intact.
     contents = sexpdata.loads(board.read_text())
     models = {}
     for footprint in items(contents, "footprint"):
@@ -47,7 +47,9 @@ def render(board, work):
     views = [
         ("front", "top", "0,0,0", 1440, 1960, "0.88"),
         ("rear", "bottom", "0,0,0", 1440, 1960, "0.88"),
+        ("assembly-no-rtc", "top", "-33,0,28", 2048, 2048, "0.84"),
         ("assembly", "top", "-33,0,28", 2048, 2048, "0.84"),
+        ("fitted", "top", "0,0,0", 1440, 1960, "0.88"),
         ("trimmed", "top", "-33,0,28", 2048, 2048, "0.71"),
     ]
     stage = work / "render"
@@ -55,10 +57,11 @@ def render(board, work):
     pcb = stage / board.name
     shutil.copyfile(board, pcb)
     for name, side, angle, w, h, zoom in views:
-        if name == "assembly":
-            fitted = {"R1", "R2", "R3", "R4", "R5", "C1", "C2", "J3", "J4"}
+        if name in ("assembly-no-rtc", "assembly"):
+            fitted = {"R1", "R2", "R3", "R4", "R5", "R6", "C1", "C2", "J3", "J4"}
             require(models.keys() - {"J1", "J2", "U1"} == fitted, "Review 3D population")
-            for ref in fitted:
+            # The bare views use no models. Add the RTC only for the fitted views.
+            for ref in sorted(fitted) if name == "assembly-no-rtc" else ["U1"]:
                 path = models[ref]
                 require(path.startswith("${KIPRJMOD}/3dmodels/"), f"Review {ref} model path")
                 relative = Path(path.removeprefix("${KIPRJMOD}/"))
@@ -164,11 +167,14 @@ def package(fab, asm, summary):
         [(p, p.name) for p in fab.iterdir() if p.suffix not in (".zip", ".gbrjob")]
         + [(Path("manufacturing/README.md"), "FABRICATION.md"), (summary, "checks.json")],
     )
-    archive(
-        asm / f"{NAME}_PCBWay_No_RTC_REVIEW.zip",
-        [(p, p.name) for p in asm.iterdir() if p.suffix != ".zip"]
-        + [(Path("assembly/README.md"), "ASSEMBLY.md"), (summary, "checks.json")],
-    )
+    for variant in ("With_RTC", "No_RTC"):
+        files = [f"BOM_{variant}.csv", f"Centroid_{variant}.csv",
+                 f"{variant}-F_Paste.gtp", f"Top_{variant}.svg"]
+        archive(
+            asm / f"{NAME}_PCBWay_{variant}_REVIEW.zip",
+            [(asm / name, name) for name in files]
+            + [(Path("assembly/README.md"), "ASSEMBLY.md"), (summary, "checks.json")],
+        )
 
 
 def evaluate(board, work, packages, version):

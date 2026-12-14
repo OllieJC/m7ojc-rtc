@@ -49,7 +49,7 @@
 			)
 		)
 	)
-	(property "Assembly" "Bare rear three-pad PCB selector. Rear left pin 1 is alternate, middle pin 2 is RTC/Qwiic bus, right pin 3 is default. Factory copper neck shorts 2-3; net tie group 2,3. For the nRF52 Wio radio stack, cut 2-3 fully then solder 1-2 on both JP4 and JP5. Do not bridge all three pads. No purchased component or paste."
+	(property "Assembly" "Rear selector. Pads 2-3 joined by default. Cut 2-3 before bridging 1-2. No paste."
 		(at 0 0 0)
 		(layer "F.SilkS")
 		(hide yes)

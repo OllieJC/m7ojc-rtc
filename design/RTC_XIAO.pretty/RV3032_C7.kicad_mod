@@ -140,7 +140,7 @@
 		(uuid "fb36a23c-692b-4b03-bed3-6bb335228d93")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/3dmodels/RV3032_C7_envelope.wrl"
+	(model "${KIPRJMOD}/3dmodels/RV3032_C7_nominal.wrl"
 		(offset
 			(xyz 0 0 0)
 		)

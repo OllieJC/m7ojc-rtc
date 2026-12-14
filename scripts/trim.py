@@ -109,6 +109,15 @@ def shorten(pcb):
     for group in items(pcb, "group"):
         if group[1] == "Rear legend":
             pcb.remove(group)
+        elif group[1] == "EIA Codes":
+            # The optional cut falls in the space between the two words.
+            members = items(group, "members")[0]
+            for line in items(pcb, "gr_line"):
+                key = field(line, "uuid")
+                if key in members and min(items(line, k)[0][2] for k in ("start", "end")) > CUT:
+                    members.remove(key)
+                    pcb.remove(line)
+            group[1] = "EIA"
     for text in items(pcb, "gr_text"):
         if field(text, "layer") == "B.SilkS" and items(text, "at")[0][2] > CUT:
             pcb.remove(text)
@@ -139,9 +148,28 @@ def inspect_trim(board, fab, report, cli):
     problems = []
     pcb = sexpdata.loads(board.read_text())
     original = sexpdata.loads((Path("project/design") / board.name).read_text())
-    same = assignments(original) == assignments(pcb)
-    if not same:
-        problems.append("Pad assignments differ from the recovered PCB")
+    baseline = assignments(original)
+    actual = assignments(pcb)
+    # Every header pin now has a second, identically numbered plated edge pad.
+    headers = Counter({k: v for k, v in baseline.items() if k[0] in ("J1", "J2")})
+    expected = baseline + headers
+    for name, old, new in [("JP4", "/D7", "/D6"), ("JP5", "/D6", "/D7")]:
+        expected[name, "1", "smd", old] -= 1
+        expected[name, "1", "smd", new] += 1
+    for name, nets in [("JP2", ("/GND", "/NO_BAT")), ("R6", ("/VBAT", "/NO_BAT"))]:
+        for i, net in enumerate(nets, 1):
+            expected[name, str(i), "smd", net] += 1
+    if actual != expected:
+        problems.append("Unexpected pad changes against the recovered PCB")
+    for part in items(pcb, "footprint"):
+        if ref(part) not in ("J1", "J2"):
+            continue
+        edge = [p for p in items(part, "pad") if items(p, "property")
+                and str(field(p, "property")) == "pad_prop_castellated"]
+        if sorted(p[1] for p in edge) != list("1234567") or any(
+            field(p, "drill") != 0.65 for p in edge
+        ):
+            problems.append(f"Check {ref(part)} castellated pad types")
     legends = items(pcb, "gr_text")
     groups = {g[1] for g in items(pcb, "group")}
     if not {"D0", "VUSB", "EIA Codes"} <= groups:
@@ -150,6 +178,11 @@ def inspect_trim(board, fab, report, cli):
         layers = {field(t, "layer") for t in legends if t[1] == name}
         if layers != {"F.Fab", "B.SilkS"}:
             problems.append(f"Check {name} orientation label")
+    for label, x, y in [("D6", 7.4, 11.73), ("D7", 7.4, 14.31),
+                        ("NO", 9.717, 1.344), ("BAT", 9.7514, 2.424)]:
+        if not any(t[1] == label and field(t, "layer") == "B.SilkS"
+                   and items(t, "at")[0][1:] == [x, y, 0] for t in legends):
+            problems.append(f"Check {label} jumper legend")
     title = ["RV-3032 RTC", "M7OJC v0.1", "WayWayWay"]
     lines = [t for t in legends if field(t, "layer") == "B.SilkS" and t[1] in title]
     lines.sort(key=lambda t: items(t, "at")[0][2])
@@ -206,7 +239,10 @@ def inspect_trim(board, fab, report, cli):
     result = {
         "cut_from_vusb_mm": CUT,
         "omitted": ["H1", "H2", "J4 socket and anchor pads"],
-        "pad_assignments_match_original": same,
+        "pad_assignments_match_original": actual == baseline,
+        "pad_assignments_match_revision": actual == expected,
+        "removed_assignments": sorted((baseline - actual).elements()),
+        "added_assignments": sorted((actual - baseline).elements()),
         "straight_exits_mm": runs,
     }
     for mode, flags in (("saved", []), ("refill", ["--refill-zones"])):

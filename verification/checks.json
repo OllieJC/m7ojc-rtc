@@ -2,7 +2,7 @@
   "project": "M7OJC RV3032 RTC",
   "version": "0.1",
   "kicad": "10.0.9",
-  "board_sha256": "58784822dd91fb35bcfd3ef4a4feed566bf66e5e67f433548a25448e1b5df972",
+  "board_sha256": "f7a75ac7501325ee00be280b3b1d123bd023f58c181edc234684193db7738730",
   "status": "REVIEW ONLY",
   "findings": [
     "Project settings missing - KiCad defaults active",
@@ -17,18 +17,19 @@
     "rv3032_xiao-F_Silkscreen.gto differs from review",
     "PTH drill data changed",
     "NPTH drill data changed",
+    "BOM differs from review",
     "Centroid differs from review"
   ],
   "review_xor_mm2": {
-    "rv3032_xiao-B_Cu.gbl": 200.95097414,
-    "rv3032_xiao-B_Mask.gbs": 100.5018839,
+    "rv3032_xiao-B_Cu.gbl": 217.9235547,
+    "rv3032_xiao-B_Mask.gbs": 131.80825113,
     "rv3032_xiao-B_Paste.gbp": 0.0,
-    "rv3032_xiao-B_Silkscreen.gbo": 41.58118359,
+    "rv3032_xiao-B_Silkscreen.gbo": 41.7416926,
     "rv3032_xiao-Edge_Cuts.gm1": 0.66175859,
-    "rv3032_xiao-F_Cu.gtl": 205.32381464,
-    "rv3032_xiao-F_Mask.gts": 95.92941202,
-    "rv3032_xiao-F_Paste.gtp": 24.29717422,
-    "rv3032_xiao-F_Silkscreen.gto": 14.7111109
+    "rv3032_xiao-F_Cu.gtl": 237.50691877,
+    "rv3032_xiao-F_Mask.gts": 124.80528003,
+    "rv3032_xiao-F_Paste.gtp": 24.44844393,
+    "rv3032_xiao-F_Silkscreen.gto": 15.34814525
   },
   "refill_xor_mm2": {
     "rv3032_xiao-F_Cu.gtl": 0.0,
@@ -36,7 +37,8 @@
   },
   "drills_mm": {
     "PTH": {
-      "0.3": 21,
+      "0.3": 24,
+      "0.65": 14,
       "1.0": 14
     },
     "NPTH": {
@@ -44,8 +46,11 @@
     }
   },
   "headers": {
-    "minimum_edge_mm": 0.5254,
-    "minimum_annular_ring_mm": 0.25
+    "full_hole_pad_to_edge_mm": 0.5254,
+    "minimum_annular_ring_mm": 0.25,
+    "full_to_half_drill_gap_mm": 0.455,
+    "half_to_half_drill_gap_mm": 1.89,
+    "castellations": 14
   },
   "probes": {
     "TP3": {
@@ -90,6 +95,7 @@
       "R3": 0.275,
       "R4": 0.275,
       "R5": 0.275,
+      "R6": 0.275,
       "C1": 0.275,
       "C2": 0.275
     },
@@ -102,8 +108,14 @@
       "SCL": 0.2843
     },
     "d2_to_jp1_mm": 0.6486,
-    "vusb_to_header_mm": 0.205,
-    "eia_key_to_mask_mm": 0.9781
+    "label_to_header_mm": {
+      "D0": 0.21,
+      "VUSB": 0.21
+    },
+    "eia_key_to_mask_mm": 0.5285,
+    "eia_key_to_hole_mm": 0.5751,
+    "eia_key_to_cut_mm": 0.24,
+    "no_bat_to_mask_mm": 0.4071
   },
   "battery": {
     "copper_mm": [
@@ -142,19 +154,77 @@
       ]
     ],
     "ground_groups": 1,
-    "named_nets": 21,
-    "pads": 60
+    "named_nets": 22,
+    "pads": 64
+  },
+  "simulated_links": {
+    "D4_D5_no_battery": {
+      "split_nets": [],
+      "joined_nets": [
+        [
+          "/D4",
+          "/SDA"
+        ],
+        [
+          "/D5",
+          "/SCL"
+        ],
+        [
+          "/GND",
+          "/NO_BAT"
+        ]
+      ],
+      "ground_groups": 1,
+      "named_nets": 22,
+      "pads": 64
+    },
+    "D6_D7_JP2_open": {
+      "split_nets": [],
+      "joined_nets": [
+        [
+          "/D6",
+          "/SDA"
+        ],
+        [
+          "/D7",
+          "/SCL"
+        ]
+      ],
+      "ground_groups": 1,
+      "named_nets": 22,
+      "pads": 64
+    },
+    "D6_D7_no_battery": {
+      "split_nets": [],
+      "joined_nets": [
+        [
+          "/D6",
+          "/SDA"
+        ],
+        [
+          "/D7",
+          "/SCL"
+        ],
+        [
+          "/GND",
+          "/NO_BAT"
+        ]
+      ],
+      "ground_groups": 1,
+      "named_nets": 22,
+      "pads": 64
+    }
   },
   "layers": {
     "front": {
-      "mask_openings": 56,
+      "mask_openings": 58,
       "min_web_mm": 0.25,
       "silk_to_mask_mm": 0.275,
       "npth_to_copper_mm": 1.35,
       "untented_vias": []
     },
     "rear": {
-      "mask_openings": 24,
+      "mask_openings": 26,
       "min_web_mm": 0.2,
       "silk_to_mask_mm": 0.11282,
       "npth_to_copper_mm": 1.35,
@@ -171,7 +241,14 @@
       "2-3_copper_mm": 0.2
     },
     "JP1": {
-      "1-2_copper_mm": 0.0
+      "1-2_copper_mm": 0.0,
+      "copper_gap_mm": 0.3,
+      "mask_gap_mm": 0.2
+    },
+    "JP2": {
+      "1-2_copper_mm": 0.0,
+      "copper_gap_mm": 0.3,
+      "mask_gap_mm": 0.2
     }
   },
   "trim": {
@@ -181,7 +258,144 @@
       "H2",
       "J4 socket and anchor pads"
     ],
-    "pad_assignments_match_original": true,
+    "pad_assignments_match_original": false,
+    "pad_assignments_match_revision": true,
+    "removed_assignments": [
+      [
+        "JP4",
+        "1",
+        "smd",
+        "/D7"
+      ],
+      [
+        "JP5",
+        "1",
+        "smd",
+        "/D6"
+      ]
+    ],
+    "added_assignments": [
+      [
+        "J1",
+        "1",
+        "thru_hole",
+        "unconnected-(J1-Pad1)"
+      ],
+      [
+        "J1",
+        "2",
+        "thru_hole",
+        "unconnected-(J1-Pad2)"
+      ],
+      [
+        "J1",
+        "3",
+        "thru_hole",
+        "/D2"
+      ],
+      [
+        "J1",
+        "4",
+        "thru_hole",
+        "unconnected-(J1-Pad4)"
+      ],
+      [
+        "J1",
+        "5",
+        "thru_hole",
+        "/D4"
+      ],
+      [
+        "J1",
+        "6",
+        "thru_hole",
+        "/D5"
+      ],
+      [
+        "J1",
+        "7",
+        "thru_hole",
+        "/D6"
+      ],
+      [
+        "J2",
+        "1",
+        "thru_hole",
+        "unconnected-(J2-Pad1)"
+      ],
+      [
+        "J2",
+        "2",
+        "thru_hole",
+        "/GND"
+      ],
+      [
+        "J2",
+        "3",
+        "thru_hole",
+        "/VIN"
+      ],
+      [
+        "J2",
+        "4",
+        "thru_hole",
+        "unconnected-(J2-Pad4)"
+      ],
+      [
+        "J2",
+        "5",
+        "thru_hole",
+        "unconnected-(J2-Pad5)"
+      ],
+      [
+        "J2",
+        "6",
+        "thru_hole",
+        "unconnected-(J2-Pad6)"
+      ],
+      [
+        "J2",
+        "7",
+        "thru_hole",
+        "/D7"
+      ],
+      [
+        "JP2",
+        "1",
+        "smd",
+        "/GND"
+      ],
+      [
+        "JP2",
+        "2",
+        "smd",
+        "/NO_BAT"
+      ],
+      [
+        "JP4",
+        "1",
+        "smd",
+        "/D6"
+      ],
+      [
+        "JP5",
+        "1",
+        "smd",
+        "/D7"
+      ],
+      [
+        "R6",
+        "1",
+        "smd",
+        "/VBAT"
+      ],
+      [
+        "R6",
+        "2",
+        "smd",
+        "/NO_BAT"
+      ]
+    ],
     "straight_exits_mm": {
       "J3": [
         2.05,
@@ -217,11 +431,18 @@
     }
   },
   "assembly": {
-    "bom_matches_review": true,
+    "bom_matches_review": false,
     "centroid_matches_review": false,
-    "top_placements": 9,
-    "purchasing_lines": 5,
-    "native_paste_flashes": 34,
-    "stencil_flashes": 26
+    "rtc_mpn": "RV-3032-C7 TA QC",
+    "With_RTC": {
+      "top_placements": 11,
+      "purchasing_lines": 6,
+      "stencil_flashes": 36
+    },
+    "No_RTC": {
+      "top_placements": 10,
+      "purchasing_lines": 5,
+      "stencil_flashes": 28
+    }
   }
 }
