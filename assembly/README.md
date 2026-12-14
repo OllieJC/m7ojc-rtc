@@ -1,19 +1,38 @@
 # M7OJC RV3032 RTC 0.1 - assembly review
 
-**Hold assembly.** Use the matching 25 mm fabrication ZIP and one assembly ZIP. Both are top only.
+Select one 25 mm package. Both use top-side assembly.
+
+[Fit U1](../manufacturing/packages/M7OJC_RV3032_RTC_0.1_With_RTC.zip) · [Omit U1](../manufacturing/packages/M7OJC_RV3032_RTC_0.1_No_RTC.zip) · [Schematic](native/Schematic.pdf)
 
 | Package | Placements | BOM lines | Paste apertures |
 | --- | ---: | ---: | ---: |
-| With_RTC | 11 | 6 | 36 |
-| No_RTC | 10 | 5 | 28 |
+| [With_RTC](native/Top_With_RTC.pdf) | 11 | 6 | 36 |
+| [No_RTC](native/Top_No_RTC.pdf) | 10 | 5 | 28 |
 
-- Use the stencil in the selected ZIP. No rear paste. Omit J1, J2, battery and wires. For 21 mm, omit J4 and its paste.
+## Parts per board
+
+| References | Qty | Value | EIA | Manufacturer | Part number |
+| --- | ---: | --- | --- | --- | --- |
+| C1, C2 | 2 | 100 nF | 104 | KEMET | C0603C104K4RACTU |
+| R1, R2 | 2 | 4.7 kΩ | 472 | YAGEO | RC0603FR-074K7L |
+| R3, R5, R6 | 3 | 10 kΩ | 103 | YAGEO | RC0603FR-0710KL |
+| R4 | 1 | 330 Ω | 331 | YAGEO | RC0603FR-07330RL |
+| J3, J4 | 2 | SH 4-way | - | JST | SM04B-SRSS-TB(LF)(SN) |
+| U1 | 1 | RTC | - | Micro Crystal | RV-3032-C7 TA QC |
+
+All passives are 0603 (1608 metric). EIA codes identify values. Order by part number. Omit U1 and its paste for No_RTC.
+
+## Placement
+
+- Use the selected front stencil. No rear paste. Omit J1, J2, battery and wires.
 - Centroids use mm, KiCad absolute origin, negative Y below the top edge and rotation in degrees. J3 faces VUSB. J4 faces outwards between the holes.
 - U1 is Micro Crystal RV-3032-C7 TA QC. Pin 1 faces TP3 (VBAT) at lower left. TP1 is CLKOUT. Leave both bare.
 - C1 and C2 have 104 below them. R3 and R6 have 103 below them. Other codes sit above their parts.
 - Leave JP1 (INT to D2) and JP2 (NO BAT) open at assembly. Keep JP4 and JP5 joined on pads 2-3.
 
 ## Configuration
+
+Set up the backup supply before powering a fitted U1. Do not leave VBACKUP floating. [Micro Crystal application manual](https://www.microcrystal.com/fileadmin/Media/Products/RTC/App.Manual/RV-3032-C7_App-Manual.pdf#page=140).
 
 - **Battery** - leave JP2 open. W1 lands are 1.5 × 2.5 mm with a 0.9 mm gap. VBAT feeds U1 through R4. Keep charging disabled for primary cells.
 - **No battery** - leave W1 empty, bridge JP2 and keep backup switching disabled. R6 connects VBACKUP to ground through 10 kΩ.

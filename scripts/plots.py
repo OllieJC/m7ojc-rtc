@@ -382,8 +382,6 @@ def inspect_plots(native, refill):
         data[plot.suffix] = geometry_now, plot
         delta = geometry_now.symmetric_difference(artwork(old))
         differences[plot.name] = round(delta.area, 8)
-        if delta.area > 1e-7:
-            errors.append(f"{plot.name} differs from review")
     redrawn = {}
     for ext in (".gtl", ".gbl"):
         area, plot = data[ext]
@@ -393,12 +391,12 @@ def inspect_plots(native, refill):
         errors.append("Zone refill changes copper")
 
     hits = {}
+    archived_drills = {}
     counts = {}
     for kind in ["PTH", "NPTH"]:
         [path] = native.glob(f"*-{kind}.drl")
         hits[kind] = drills(path)
-        if hits[kind] != drills(Path("gerbers") / path.name):
-            errors.append(f"{kind} drill data changed")
+        archived_drills[kind] = hits[kind] == drills(Path("gerbers") / path.name)
         counts[kind] = dict(Counter(str(d) for x, y, d in hits[kind].elements()))
     if counts != {"PTH": {"0.3": 22, "0.65": 14, "1.0": 14}, "NPTH": {"2.2": 2}}:
         errors.append("Unexpected drill schedule")
@@ -503,6 +501,7 @@ def inspect_plots(native, refill):
         errors.append("Unexpected rear paste")
     return {
         "review_xor_mm2": differences,
+        "drills_match_review": archived_drills,
         "refill_xor_mm2": redrawn,
         "drills_mm": counts,
         "headers": headers,

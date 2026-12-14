@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 from gerbonara import GerberFile
+from drawing import drawing
 from plots import MM, artwork, geometry
 from shapely import union_all
 
@@ -53,9 +54,8 @@ def stencil(source, output, fitted):
     )
 
 
-def assemble(xml, pos, paste, out):
-    # IPC-2581 carries the board values. The purchasing fields for passives
-    # exist only in the original BOM. Reject any ambiguous or changed mapping.
+def assemble(xml, pos, paste, out, schematic_bom):
+    # Reconcile KiCad IPC-2581, schematic BOM, native POS and purchasing data.
     parts = {}
     for item in ET.parse(xml).iterfind(".//{*}BomItem"):
         fields = {
@@ -123,6 +123,21 @@ def assemble(xml, pos, paste, out):
         "Package": "C7 ceramic 3.2 x 1.5 mm", "Mounting": "SMD", "Side": "Top",
         "Value": parts["U1"][0], "Footprint": parts["U1"][1],
     }
+    symbols = read(schematic_bom)
+    by_ref = {line["Reference"]: line for line in symbols}
+    require(len(symbols) == len(parts) and set(by_ref) == set(parts), "Schematic BOM population")
+    require({r for r, v in by_ref.items() if v["Assembly"] == "Omit"} == {"J1", "J2"},
+            "Review header population")
+    codes = {"100nF": "104", "4k7": "472", "10k": "103", "330R": "331"}
+    for line in [*bom, rtc]:
+        line["EIA"] = codes.get(line["Value"], "")
+        for ref in line["Designator"].split(","):
+            sym = by_ref[ref]
+            require((sym["Value"], sym["Footprint"], sym["MPN"], sym["EIA"]) ==
+                    (line["Value"], "RTC_XIAO:" + line["Footprint"],
+                     line["Manufacturer_Part_Number"], line["EIA"]),
+                    f"Review schematic and purchasing fields for {ref}")
+            require(parts[ref][2] == sym["MPN"], f"Review PCB MPN for {ref}")
     stencil(paste, out / "No_RTC-F_Paste.gtp", set(approved))
     shutil.copyfile(paste, out / "With_RTC-F_Paste.gtp")
     variants = {}
@@ -138,13 +153,13 @@ def assemble(xml, pos, paste, out):
                 Counter(placed), f"Check {variant} purchasing")
         write(out / f"BOM_{variant}.csv", lines)
         write(out / f"Centroid_{variant}.csv", rows)
-        drawing(paste, positions, file, out / f"Top_{variant}.svg", placed)
+        drawing(paste.parent, positions, lines, out / f"Top_{variant}")
         variants[variant] = {"top_placements": len(rows), "purchasing_lines": len(lines),
                              "stencil_flashes": counts.total()}
 
     return {
         "bom_matches_review": [
-            {k: row[k] for k in row if k not in ("Value", "Footprint")} for row in bom
+            {k: row[k] for k in row if k not in ("Value", "Footprint", "EIA")} for row in bom
         ]
         == read(REVIEW / "BOM_No_RTC.csv"),
         "centroid_matches_review": {r["Ref"]: r for r in fitted} == {
@@ -153,56 +168,3 @@ def assemble(xml, pos, paste, out):
         "rtc_mpn": parts["U1"][2],
         **variants,
     }
-
-
-def drawing(paste, positions, stencil_path, destination, placed):
-    """Top view in the same absolute coordinate system as the placement file."""
-    from plots import drills
-    from shapely import get_parts
-
-    fab = paste.parent
-    outline = artwork(next(fab.glob("*.gm1")))
-
-    # Trace the outer edge of the profile stroke, with positive Y pointing down.
-    def path(poly, colour):
-        coords = " ".join(f"{x:.4f},{-y:.4f}" for x, y in poly.exterior.coords)
-        return f'<polygon points="{coords}" fill="{colour}"/>'
-
-    fitted = "U1" in placed
-    title = "WITH RTC" if fitted else "WITHOUT RTC"
-    omit = "J1 and J2" if fitted else "J1, J2 and U1"
-    svg = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 23 33" width="552" height="792">',
-        "<title>M7OJC RV3032 RTC 0.1 - top assembly review</title>",
-        '<rect width="23" height="33" fill="#f4f7fa"/>',
-        '<g font-family="Helvetica,Arial,sans-serif" fill="#16324c">',
-        '<text x="2.6" y="1.9" font-size="1.12" font-weight="bold">M7OJC RV3032 RTC</text>',
-        f'<text x="2.6" y="3.2" font-size=".75">0.1  /  TOP  /  {title}  /  REVIEW</text>',
-        '<g transform="translate(2.6 4.5)">',
-        path(outline, "#154f4c"),
-    ]
-    for f in fab.glob("*.drl"):
-        for x, y, d in drills(f):
-            if d >= 0.65:
-                svg.append(f'<circle cx="{x}" cy="{-y}" r="{d / 2}" fill="#f4f7fa"/>')
-    for flash in get_parts(artwork(stencil_path)):
-        svg.append(path(flash.simplify(0.003), "#9ddbc9"))
-    for r in positions:
-        ref = r["Ref"]
-        colour = "#ffd398" if ref == "U1" else "#ffffff"
-        label = ref if ref in placed else f"{ref} omit"
-        if ref == "U1" and fitted:
-            svg.append('<circle cx="7.55" cy="12.60" r=".16" fill="#16324c"/>')
-        svg.append(
-            f'<text x="{r["PosX"]}" y="{-float(r["PosY"]) + 0.22:.3f}" text-anchor="middle" '
-            f'font-size=".66" font-weight="bold" fill="{colour}">{label}</text>'
-        )
-    svg.extend(
-        [
-            "</g>",
-            f'<text x="2.6" y="31.2" font-size=".73">{len(placed)} placements  /  Omit {omit}</text>',
-            '<text x="2.6" y="32.2" font-size=".60">Reference positions only. See centroid for rotation.</text>',
-            "</g></svg>",
-        ]
-    )
-    destination.write_text("\n".join(svg) + "\n")

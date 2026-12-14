@@ -16,6 +16,8 @@ from plots import inspect_plots
 from trim import inspect_trim, items, shorten
 
 from assembly import assemble, require
+from audit import compare, compare_pins
+from drawing import fabrication
 
 STEM = "rv3032_xiao"
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
@@ -109,21 +111,24 @@ def install(paths, destination):
 def validation(board, report):
     schematic = board.with_suffix(".kicad_sch")
     problems = []
-    if not board.with_suffix(".kicad_pro").is_file():
-        problems.append("Project settings missing - KiCad defaults active")
-    if not schematic.exists():
-        problems.append("Schematic missing - ERC, parity and schematic BOM blocked")
-    else:
-        cli(
-            "sch", "erc", "--format", "json", "--severity-all", "-o", report / "erc.json", schematic
-        )
-        erc = json.loads((report / "erc.json").read_text())
-        if any(sheet["violations"] for sheet in erc["sheets"]):
-            problems.append("Check ERC findings")
-        cli("sch", "export", "bom", "-o", report / "schematic-bom.csv", schematic)
+    require(board.with_suffix(".kicad_pro").is_file(), "Missing project settings")
+    require(schematic.is_file(), "Missing schematic")
+    cli("sch", "erc", "--format", "json", "--severity-all", "-o", report / "erc.json", schematic)
+    erc = json.loads((report / "erc.json").read_text())
+    counts = {"erc": sum(len(sheet["violations"]) for sheet in erc["sheets"])}
+    print("ERC findings", counts["erc"])
+    if counts["erc"]:
+        problems.append("Check ERC findings")
+    fields = "Reference,Value,Footprint,MPN,EIA,Assembly"
+    cli("sch", "export", "bom", "--fields", fields, "--labels", fields,
+        "-o", report / "schematic-bom.csv", schematic)
+    xml = report.parent / "circuit.xml"
+    cli("sch", "export", "netlist", "--format", "kicadxml", "-o", xml, schematic)
+    counts["pin_check"] = compare_pins(board, xml, report)
+    if counts["pin_check"]["differences"]:
+        problems.append("Schematic pin nets differ from board")
     for title, flags in [("saved", []), ("refill", ["--refill-zones"])]:
-        if schematic.exists():
-            flags.append("--schematic-parity")
+        flags.append("--schematic-parity")
         path = report / f"drc-{title}.json"
         cli(
             "pcb",
@@ -138,19 +143,21 @@ def validation(board, report):
             board,
         )
         data = json.loads(path.read_text())
-        counts = Counter(
+        counts[title] = {k: len(data[k]) for k in
+                         ("violations", "unconnected_items", "schematic_parity")}
+        findings = Counter(
             f["severity"]
             for group in ["violations", "unconnected_items", "schematic_parity"]
             for f in data[group]
         )
-        print(title, dict(counts), "unconnected", len(data["unconnected_items"]))
-        if counts:
+        print(title, counts[title])
+        if findings:
             problems.append(
                 f"DRC {title} - "
-                + ", ".join(f"{n} {s}{'s' if n != 1 else ''}" for s, n in counts.items())
+                + ", ".join(f"{n} {s}{'s' if n != 1 else ''}" for s, n in findings.items())
             )
     cli("pcb", "export", "stats", "--format", "json", "-o", report / "stats.json", board)
-    return problems
+    return problems, counts
 
 
 def archive(path, files):
@@ -161,29 +168,49 @@ def archive(path, files):
         require(z.testzip() is None and len(z.namelist()) == len(files), "Bad ZIP")
 
 
-def package(fab, asm, summary):
+def package(board, fab, asm, summary, destination):
+    destination.mkdir()
+    diagram = asm / "Schematic.pdf"
+    cli("sch", "export", "pdf", "--exclude-pdf-property-popups", "--no-background-color",
+        "-o", diagram, board.with_suffix(".kicad_sch"))
+    layers = [p for p in fab.iterdir() if p.suffix not in (".zip", ".gbrjob")]
+    require(len(layers) == 11, "Expected nine Gerbers and two drills")
+    fabrication(fab)
+    specs = fab / "Fabrication.pdf"
     archive(
         fab / f"{NAME}_PCBWay_Fab_REVIEW.zip",
-        [(p, p.name) for p in fab.iterdir() if p.suffix not in (".zip", ".gbrjob")]
+        [(p, p.name) for p in layers] + [(specs, specs.name)]
         + [(Path("manufacturing/README.md"), "FABRICATION.md"), (summary, "checks.json")],
     )
     for variant in ("With_RTC", "No_RTC"):
-        files = [f"BOM_{variant}.csv", f"Centroid_{variant}.csv",
-                 f"{variant}-F_Paste.gtp", f"Top_{variant}.svg"]
+        paste = asm / f"{variant}-F_Paste.gtp"
+        files = [asm / name for name in (f"BOM_{variant}.csv", f"Centroid_{variant}.csv",
+                                         f"Top_{variant}.pdf", diagram.name)]
         archive(
             asm / f"{NAME}_PCBWay_{variant}_REVIEW.zip",
-            [(asm / name, name) for name in files]
+            [(p, p.name) for p in [*files, paste, asm / f"Top_{variant}.svg"]]
             + [(Path("assembly/README.md"), "ASSEMBLY.md"), (summary, "checks.json")],
         )
+        # Give the factory exactly one stencil, including for the U1-omitted option.
+        artwork = destination.parent / f"Gerbers_{variant}.zip"
+        archive(artwork, [(paste if p.suffix == ".gtp" else p, p.name) for p in layers])
+        archive(destination / f"{NAME}_{variant}.zip",
+                [(p, p.name) for p in [artwork, *files, specs]])
+
+
+def signature(board):
+    return {suffix: digest(board.with_suffix(".kicad_" + suffix))
+            for suffix in ("pcb", "sch", "pro")}
 
 
 def evaluate(board, work, packages, version):
+    source_hashes = signature(board)
     report, fab, asm, refill = [
         work / n for n in ("verification", "manufacturing", "assembly", "refill")
     ]
     for folder in (report, fab, asm, refill):
         folder.mkdir()
-    problems = validation(board, report)
+    problems, electrical = validation(board, report)
     install(report.iterdir(), BUILD / "verification")
     cli("pcb", "export", "gerbers", "-l", LAYERS, "-o", str(fab) + "/", board)
     cli("pcb", "export", "drill", "--excellon-separate-th", "-o", str(fab) + "/", board)
@@ -220,11 +247,12 @@ def evaluate(board, work, packages, version):
     results["trim"], trim_issues = inspect_trim(board, fab, report, cli)
     problems.extend(trim_issues)
     problems.extend(issues)
-    parts = assemble(xml, pos, fab / f"{STEM}-F_Paste.gtp", asm)
-    if not parts["bom_matches_review"]:
-        problems.append("BOM differs from review")
-    if not parts["centroid_matches_review"]:
-        problems.append("Centroid differs from review")
+    parts = assemble(xml, pos, fab / f"{STEM}-F_Paste.gtp", asm, report / "schematic-bom.csv")
+    # The original CompactLegends files predate the castellations and R6.
+    # Keep the historical differences, but gate new output on the latest v0.1 layout.
+    results["layout_comparison"] = compare(fab, asm)
+    for filename in results["layout_comparison"]["changed"]:
+        problems.append(f"{filename} differs from layout 8560170")
     summary = report / "checks.json"
     summary.write_text(
         json.dumps(
@@ -232,8 +260,11 @@ def evaluate(board, work, packages, version):
                 "project": "M7OJC RV3032 RTC",
                 "version": "0.1",
                 "kicad": version,
-                "board_sha256": digest(board),
-                "status": "REVIEW ONLY",
+                "board_sha256": source_hashes["pcb"],
+                "schematic_sha256": source_hashes["sch"],
+                "project_sha256": source_hashes["pro"],
+                "status": "BLOCKED" if problems else "Checks passed - supplier review pending",
+                "electrical": electrical,
                 "findings": problems,
                 **results,
                 "assembly": parts,
@@ -243,8 +274,10 @@ def evaluate(board, work, packages, version):
         + "\n"
     )
     install([summary], BUILD / "verification")
-    if packages:
-        package(fab, asm, summary)
+    if packages and not problems:
+        package(board, fab, asm, summary, work / "packages")
+        require(signature(board) == source_hashes, "Design changed during export")
+        install((work / "packages").iterdir(), BUILD / "packages")
         install(fab.iterdir(), BUILD / "manufacturing")
         install(asm.iterdir(), BUILD / "assembly")
     for reason in problems:
@@ -268,10 +301,10 @@ def main():
             render(board, Path(temp))
         else:
             issues = evaluate(board, Path(temp), args.task == "pcbway", version)
-            if args.task == "pcbway":
-                print("REVIEW ONLY - see build/manufacturing and build/assembly")
+            if args.task == "pcbway" and not issues:
+                print("Supplier packages in build/packages")
     require(before == digest(board), "Board changed while running")
-    if args.task == "check" and issues:
+    if issues:
         raise SystemExit("Validation blocked - see build/verification")
 
 

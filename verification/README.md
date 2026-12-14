@@ -1,6 +1,10 @@
 # M7OJC RV3032 RTC 0.1 - 14 December 2026
 
-**Hold fabrication and assembly.** KiCad 10.0.9 used default rules. The schematic and project settings remain missing. ERC and schematic parity are blocked.
+KiCad 10.0.9 with default rules. [Electrical Rules Check](erc.json), DRC and schematic parity passed with no findings or exclusions. Supplier review and physical testing remain outstanding.
+
+The [schematic](../design/rv3032_xiao.kicad_sch) was reconstructed from the PCB. [All 64 pins](pin-nets.json) match all 78 numbered pads including the 14 castellations. The [schematic BOM](schematic-bom.csv) also lists the two bare headers. Use the [assembly BOM](../assembly/) for purchasing.
+
+Power flags assume external 3.3 V and ground, plus a cell through R4 or the JP2 pull-down at VBACKUP. ERC cannot test the actual supply or jumper state.
 
 | Board | Edge errors | Unconnected |
 | --- | ---: | ---: |
@@ -35,6 +39,8 @@ The 1.50 × 1.80 mm pads retain 1.00 mm drills. Minimum annular ring is 0.25 mm.
 - Before testing a fitted U1, confirm the backup source. For a primary cell, keep charging disabled and configure backup switching in EEPROM. For [permanent operation without a cell](https://www.microcrystal.com/fileadmin/Media/Products/RTC/App.Manual/RV-3032-C7_App-Manual.pdf#page=140), leave W1 empty and bridge JP2. R6 (103) then pulls VBACKUP to ground through 10 kΩ. Keep switchover disabled.
 
 ## Review files
+
+[Comparison](checks.json) against [layout 8560170](layout-8560170.json) matches all nine layers, both drills, both stencils and both BOM/centroid pairs. Export timestamps and the new EIA column are excluded from the hashes. The EIA codes are checked separately against component values.
 
 Both pours reproduce exactly after refill. The outline, routing and components change eight Gerber layers, both drill files, the BOM and the centroid against the [archive](../gerbers/). Rear paste remains empty. Use matching native packages only.
 
