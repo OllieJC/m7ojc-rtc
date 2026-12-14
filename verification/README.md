@@ -13,10 +13,11 @@ All remaining errors are J1 and J2 pad clearances to the side edges. Measured 0.
 
 ## [Trim and connectivity](checks.json)
 
-- [Full board](stats.json) 17.8 × 25 mm. Removing the 4 mm strip leaves both sockets, identical plated drills and zero copper difference on either layer. Minimum copper distance to the cut is 0.775 mm. Physical fit and cutting tolerances remain untested.
-- All pad assignments match the recovered PCB. Eight Qwiic traces run straight inwards for 2.025 to 2.075 mm from the inner pad edges. No tracks or vias pass behind the contact rows.
+- [Full board](stats.json) 17.8 × 25 mm. J3 and J4 anchors have 0.50 mm edge clearance. The M2 holes share the centres of the 2.4 mm corner arcs.
+- The 21 mm simulation omits J4, its anchors and both holes. Plated drills and retained copper match the full board. Clearance to the new edge is 0.50 mm front and 0.85 mm rear. Physical fit and cutting tolerances remain untested.
+- All pad assignments match the recovered PCB. Straight runs from the inner edges measure 2.05 mm at J3 and at least 3.65 mm at J4. No tracks or vias pass behind the contact rows.
 - The plots show one ground network and no split nets. JP4 joins SDA to D4 and JP5 joins SCL to D5 through exposed 0.20 mm links. Alternate links and JP1 are open.
-- Front and rear minimum silk-to-mask gaps are 0.255 and 0.175 mm. Minimum mask webs are 0.25 and 0.20 mm. All 21 vias are tented.
+- Front and rear minimum silk-to-mask gaps are 0.255 and 0.113 mm. Minimum mask webs are 0.25 and 0.20 mm. All 23 vias are tented.
 
 ## Review files
 

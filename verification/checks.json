@@ -2,7 +2,7 @@
   "project": "M7OJC RV3032 RTC",
   "version": "0.1",
   "kicad": "10.0.9",
-  "board_sha256": "67bbc12291ea4744619d65447d9792a65a7608c665ce3999df693707b78c87f3",
+  "board_sha256": "37bdd424c6938db306a8698e46194c94df407846c122ad1468da70b6dd31695a",
   "status": "REVIEW ONLY",
   "findings": [
     "Project settings missing - KiCad defaults active",
@@ -22,15 +22,15 @@
     "Centroid differs from review"
   ],
   "review_xor_mm2": {
-    "rv3032_xiao-B_Cu.gbl": 206.61153912,
-    "rv3032_xiao-B_Mask.gbs": 103.3773787,
+    "rv3032_xiao-B_Cu.gbl": 209.17435699,
+    "rv3032_xiao-B_Mask.gbs": 102.89300554,
     "rv3032_xiao-B_Paste.gbp": 0.0,
-    "rv3032_xiao-B_Silkscreen.gbo": 45.98855293,
+    "rv3032_xiao-B_Silkscreen.gbo": 42.60268733,
     "rv3032_xiao-Edge_Cuts.gm1": 1.32351718,
-    "rv3032_xiao-F_Cu.gtl": 216.59010026,
-    "rv3032_xiao-F_Mask.gts": 116.17593423,
-    "rv3032_xiao-F_Paste.gtp": 42.46960518,
-    "rv3032_xiao-F_Silkscreen.gto": 17.56146983
+    "rv3032_xiao-F_Cu.gtl": 209.34767027,
+    "rv3032_xiao-F_Mask.gts": 99.22327016,
+    "rv3032_xiao-F_Paste.gtp": 28.19885592,
+    "rv3032_xiao-F_Silkscreen.gto": 15.29581317
   },
   "refill_xor_mm2": {
     "rv3032_xiao-F_Cu.gtl": 0.0,
@@ -38,7 +38,7 @@
   },
   "drills_mm": {
     "PTH": {
-      "0.3": 21,
+      "0.3": 23,
       "1.0": 14
     },
     "NPTH": {
@@ -48,25 +48,26 @@
   "battery": {
     "copper_mm": [
       [
-        2.5,
-        1.5
+        1.5,
+        2.5
       ],
       [
-        2.5,
-        1.5
+        1.5,
+        2.5
       ]
     ],
     "openings_mm": [
       [
-        2.6,
-        1.6
+        1.6,
+        2.6
       ],
       [
-        2.6,
-        1.6
+        1.6,
+        2.6
       ]
     ],
-    "pitch_mm": 3.4
+    "pitch_mm": 2.4,
+    "gap_mm": 0.9
   },
   "copper": {
     "split_nets": [],
@@ -89,14 +90,14 @@
       "mask_openings": 56,
       "min_web_mm": 0.25,
       "silk_to_mask_mm": 0.255,
-      "npth_to_copper_mm": 1.75,
+      "npth_to_copper_mm": 1.35,
       "untented_vias": []
     },
     "rear": {
       "mask_openings": 24,
       "min_web_mm": 0.2,
-      "silk_to_mask_mm": 0.175,
-      "npth_to_copper_mm": 1.75,
+      "silk_to_mask_mm": 0.11282,
+      "npth_to_copper_mm": 1.35,
       "untented_vias": []
     }
   },
@@ -115,19 +116,24 @@
   },
   "trim": {
     "cut_from_vusb_mm": 21.0,
+    "omitted": [
+      "H1",
+      "H2",
+      "J4 socket and anchor pads"
+    ],
     "pad_assignments_match_original": true,
     "straight_exits_mm": {
       "J3": [
-        2.025,
-        2.025,
-        2.025,
-        2.025
+        2.05,
+        2.05,
+        2.05,
+        2.05
       ],
       "J4": [
-        2.025,
-        2.075,
-        2.075,
-        2.075
+        6.24,
+        6.35,
+        6.35,
+        3.65
       ]
     },
     "saved": {
@@ -142,12 +148,12 @@
     },
     "plated_drills_identical": true,
     "gtl": {
-      "copper_to_cut_mm": 0.775,
-      "refilled_trim_xor_mm2": 0.0
+      "copper_to_cut_mm": 0.5,
+      "retained_copper_xor_mm2": 0.0
     },
     "gbl": {
-      "copper_to_cut_mm": 0.775,
-      "refilled_trim_xor_mm2": 0.0
+      "copper_to_cut_mm": 0.85,
+      "retained_copper_xor_mm2": 0.0
     }
   },
   "assembly": {

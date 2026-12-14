@@ -2,9 +2,9 @@
 
 **Engineering review only.** [DRC failed](verification/). The schematic and project settings are missing.
 
-17.8 × 25 mm. The VUSB end aligns with the XIAO outline. The 4 mm mounting strip is copper-free. [Trim details](manufacturing/).
+17.8 × 25 mm. The VUSB end aligns with the XIAO outline. The [21 mm option](manufacturing/) omits J4 and both mounting holes.
 
-[Front](docs/renders/front.png) · [Rear](docs/renders/rear.png) · [Nine-part assembly](docs/renders/assembly.png) · [Trimmed to 21 mm](docs/renders/trimmed.png)
+[Front](docs/renders/front.png) · [Rear](docs/renders/rear.png) · [Nine-part assembly](docs/renders/assembly.png) · [21 mm without J4](docs/renders/trimmed.png)
 
 <img src="docs/renders/front.png" width="25%" alt="Bare front"> <img src="docs/renders/rear.png" width="25%" alt="Bare rear"> <img src="docs/renders/assembly.png" width="40%" alt="Assembly without RTC or headers">
 

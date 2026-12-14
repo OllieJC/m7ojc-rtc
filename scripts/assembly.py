@@ -140,8 +140,6 @@ def drawing(paste, positions, destination):
         '<text x="2.6" y="3.2" font-size=".75">0.1  /  TOP  /  ASSEMBLY REVIEW</text>',
         '<g transform="translate(2.6 4.5)">',
         path(outline, "#154f4c"),
-        '<path d="M.45 21H17.35" stroke="white" stroke-width=".1" stroke-dasharray=".65 .6"/>',
-        '<text x="8.9" y="22.6" text-anchor="middle" font-size=".7" fill="white">TRIM</text>',
     ]
     for f in fab.glob("*.drl"):
         for x, y, d in drills(f):

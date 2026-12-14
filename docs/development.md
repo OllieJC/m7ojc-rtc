@@ -22,13 +22,13 @@ Setup uses the existing arm64 interpreter under `~/.local/share/uv/python/`. Els
 2. Run `make check DESIGN=build/candidate` and `make previews DESIGN=build/candidate`. Review the diff before moving any changes into `design/`.
 3. Run the [four project commands](../README.md#development). Check returns non-zero on findings. PCBWay exports remain review-only. Copy reviewed results from `build/` into their matching tracked directories, with manufacturing and assembly outputs in a separate commit.
 
-`make check` compares pad assignments with the recovered PCB and checks Qwiic routing, header alignment and battery pads. It trims a temporary copy to 21 mm and compares DRC, plated holes and refilled copper with the full board.
+`make check` compares pad assignments with the recovered PCB and checks Qwiic routing, header alignment and battery pads. The 21 mm simulation retains J4’s four contacts in a temporary footprint. It compares DRC, plated holes and retained copper against the full PCB.
 
 Keep the 0.1 review inputs fixed. Update population and geometry expectations explicitly for a new revision. Native timestamps and library UUIDs can vary.
 
 ## Recovery
 
-Baseline `5b71e44` contains the board, review plots, drills, BOM, centroid and notes. The working PCB has a removable mounting strip. No full `RV3032_XIAO_v0_1_CompactLegends.zip` or restoration script was found. The original schematic, settings, libraries, custom U1 model, firmware and supporting files remain unavailable.
+Baseline `5b71e44` contains the board, review plots, drills, BOM, centroid and notes. No full `RV3032_XIAO_v0_1_CompactLegends.zip` or restoration script was found. The original schematic, settings, libraries, custom U1 model, firmware and supporting files remain unavailable.
 
 - `make extract` writes 11 embedded footprints to a fresh `build/RTC_XIAO.pretty` with generic reference and value fields. The [local table](../design/fp-lib-table) uses `${KIPRJMOD}`.
 - Four matching STEP files come from KiCad 10.0.9. Their original headers and [library licence](../design/3dmodels/LICENSE.md) are retained. The 3D view shows the RTC-excluded assembly. Colours are illustrative.

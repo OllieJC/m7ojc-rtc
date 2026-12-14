@@ -3,12 +3,15 @@
 import json
 import shutil
 from collections import Counter
+from math import dist
 from pathlib import Path
 
 import sexpdata
+from gerbonara import GerberFile
+from gerbonara.utils import MM
 from shapely import LineString, Point, box
 
-from plots import artwork, drills
+from plots import artwork, compose, drills
 
 CUT = 21.0
 
@@ -69,7 +72,7 @@ def check_routing(pcb, problems):
         runs[name] = lengths
         left, right, edges = zip(*bounds)
         behind = box(min(left), 0, max(right), max(edges)) if sign == 1 else (
-            box(min(left), min(edges), max(right), CUT)
+            box(min(left), min(edges), max(right), 25)
         )
         for track in tracks:
             if track in exits:
@@ -83,17 +86,28 @@ def check_routing(pcb, problems):
     return runs
 
 
+def contacts_only(footprint):
+    """Model the four J4 lands left on a shortened bare PCB."""
+    footprint[1] += "_contacts"
+    for kind in ("fp_line", "fp_rect", "model", "pad"):
+        for obj in items(footprint, kind):
+            if kind != "pad" or not obj[1]:
+                footprint.remove(obj)
+
+
 def shorten(pcb):
-    # Discard only the mounting holes, their circular keepouts and the trim marks.
+    """Simulate the cut without changing any routed copper."""
     for part in items(pcb, "footprint"):
         if ref(part) in {"H1", "H2"}:
             pcb.remove(part)
+        elif ref(part) == "J4":
+            contacts_only(part)
     for zone in items(pcb, "zone"):
         pts = items(items(zone, "polygon")[0], "pts")[0]
-        if items(zone, "keepout") and len(pts) == 65 and min(p[2] for p in pts[1:]) >= 20.6:
+        if items(zone, "keepout") and len(pts) == 65 and min(p[2] for p in pts[1:]) >= 20.2:
             pcb.remove(zone)
     for text in items(pcb, "gr_text"):
-        if text[1] == "TRIM":
+        if field(text, "layer") == "B.SilkS" and items(text, "at")[0][2] > CUT:
             pcb.remove(text)
     for arc in items(pcb, "gr_arc"):
         if field(arc, "layer") == "Edge.Cuts" and items(arc, "mid")[0][2] > CUT:
@@ -101,8 +115,6 @@ def shorten(pcb):
     for line in items(pcb, "gr_line"):
         a, b = (items(line, k)[0] for k in ("start", "end"))
         layer = field(line, "layer")
-        if layer in {"F.SilkS", "B.SilkS"} and a[2] == b[2] == CUT:
-            pcb.remove(line)
         if layer == "Edge.Cuts":
             if a[2] == b[2] == 25:
                 a[1:], b[1:] = [17.8, CUT], [0, CUT]
@@ -128,21 +140,47 @@ def inspect_trim(board, fab, report, cli):
     legends = items(pcb, "gr_text")
     if {field(t, "layer") for t in legends if t[1] == "VUSB"} != {"F.Fab", "B.SilkS"}:
         problems.append("Check VUSB legend")
+    name = "RV-3032 RTC\nM7OJC v0.1"
+    if not any(
+        t[1] == name and field(t, "layer") == "B.SilkS" and items(t, "at")[0][1:3] == [8.9, 22.6]
+        for t in legends
+    ):
+        problems.append("Check rear title")
     for layer in ("B.SilkS", "F.SilkS"):
         marks = [
             line for line in items(pcb, "gr_line")
             if field(line, "layer") == layer
             and all(items(line, k)[0][2] == CUT for k in ("start", "end"))
         ]
-        if len(marks) != 14:
-            problems.append(f"Check {layer} trim line")
+        if marks or any(t[1] == "TRIM" for t in legends):
+            problems.append(f"Unexpected {layer} cut marking")
+    for x in (2.4, 15.4):
+        centre = (x, 22.6)
+        if not any(
+            field(arc, "layer") == "Edge.Cuts"
+            and all(abs(dist(centre, items(arc, k)[0][1:]) - 2.4) < 0.00001
+                    for k in ("start", "mid", "end"))
+            for arc in items(pcb, "gr_arc")
+        ):
+            problems.append(f"Check mounting corner at {centre}")
     runs = check_routing(pcb, problems)
     stage = fab.parent / "trimmed"
     shutil.copytree(board.parent, stage, ignore=shutil.ignore_patterns("*.kicad_prl", "*-backups"))
     test = stage / board.name
+    # Match the derived footprint only in this disposable library.
+    library = stage / "RTC_XIAO.pretty"
+    source = library / "Qwiic_SM04B_SRSS_TB.kicad_mod"
+    footprint = sexpdata.loads(source.read_text())
+    contacts_only(footprint)
+    (library / f"{footprint[1]}.kicad_mod").write_text(sexpdata.dumps(footprint))
     shorten(pcb)
     test.write_text(sexpdata.dumps(pcb))
-    result = {"cut_from_vusb_mm": CUT, "pad_assignments_match_original": same, "straight_exits_mm": runs}
+    result = {
+        "cut_from_vusb_mm": CUT,
+        "omitted": ["H1", "H2", "J4 socket and anchor pads"],
+        "pad_assignments_match_original": same,
+        "straight_exits_mm": runs,
+    }
     for mode, flags in (("saved", []), ("refill", ["--refill-zones"])):
         output = stage / "trim.json"
         cli("pcb", "drc", "--severity-all", "--all-track-errors", "--format", "json",
@@ -162,10 +200,21 @@ def inspect_trim(board, fab, report, cli):
         problems.append("Plated holes changed on trim")
     for side in ("gtl", "gbl"):
         path = next(fab.glob("*." + side))
-        area = artwork(path)
-        margin = round(CUT + area.bounds[1], 6)
-        delta = round(area.symmetric_difference(artwork(stage / path.name)).area, 8)
-        result[side] = {"copper_to_cut_mm": margin, "refilled_trim_xor_mm2": delta}
+        # Exclude only J4's two isolated anchor flashes before polygon union.
+        # Combining then clipping changes how Gerber arcs are rounded.
+        objects = GerberFile.open(path).objects
+        anchors = [
+            obj for obj in objects
+            if isinstance(obj.attrs, dict) and obj.attrs.get(".P") == ("J4", "")
+        ]
+        if len(anchors) != (2 if side == "gtl" else 0) or any(
+            obj.bounding_box(MM)[1][1] >= -CUT for obj in anchors
+        ):
+            problems.append(f"Check {side} J4 anchors")
+        retained = compose(obj for obj in objects if obj not in anchors)
+        margin = round(CUT + retained.bounds[1], 6)
+        delta = round(retained.symmetric_difference(artwork(stage / path.name)).area, 8)
+        result[side] = {"copper_to_cut_mm": margin, "retained_copper_xor_mm2": delta}
         if margin < 0.5 or delta:
             problems.append(f"Check {side} copper at trim")
     return result, problems
