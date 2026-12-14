@@ -5,11 +5,13 @@
 | Board | Edge errors | Unconnected |
 | --- | ---: | ---: |
 | [Recovered](drc-original.json) | 23 | 0 |
-| [Revised, saved fills](drc-saved.json) | 14 | 0 |
-| [Revised, refilled](drc-refill.json) | 14 | 0 |
-| [Simulated trim, saved and refilled](checks.json) | 14 | 0 |
+| [Revised, saved fills](drc-saved.json) | 0 | 0 |
+| [Revised, refilled](drc-refill.json) | 0 | 0 |
+| [Simulated trim, saved and refilled](checks.json) | 0 | 0 |
 
-J1 and J2 have 0.38 mm pad clearance at the sides and top against the 0.50 mm default. Confirm the original limits and supplier capability before release.
+J1 and J2 match the [Seeed XIAO through-hole grid](https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_Series-20240814.pretty.zip). Seven pins per row, 2.54 mm pitch, 15.24 mm between rows. Centred on 17.8 × 21 mm, the first pair sits 2.88 mm from the VUSB edge and 1.28 mm from each side.
+
+The 1.50 × 1.80 mm pads retain 1.00 mm drills. Minimum annular ring is 0.25 mm. Header copper clears the rounded outline by at least 0.525 mm against the 0.50 mm rule.
 
 ## [Trim and connectivity](checks.json)
 
@@ -18,7 +20,7 @@ J1 and J2 have 0.38 mm pad clearance at the sides and top against the 0.50 mm de
 - All pad assignments match the recovered PCB. TP3 (VBAT) is 1.35 mm below U1 pin 1. TP1 (CLKOUT) is 2.20 mm above pin 7. Distances are centre to centre.
 - The Qwiic test row is 16.35 mm from the VUSB edge. Straight runs from the inner pad edges measure 2.05 mm at J3 and 2.60 mm at J4. No tracks or vias pass behind the contact rows.
 - The plots show one ground network and no split nets. JP4 joins SDA to D4 and JP5 joins SCL to D5 through exposed 0.20 mm links. Alternate links and JP1 are open.
-- Front and rear minimum silk-to-mask gaps are 0.230 and 0.113 mm. Minimum mask webs are 0.25 and 0.20 mm. All 26 vias are tented.
+- Front and rear minimum silk-to-mask gaps are 0.230 and 0.113 mm. Minimum mask webs are 0.25 and 0.20 mm. All 21 vias are tented.
 
 ## Review files
 

@@ -2,13 +2,11 @@
   "project": "M7OJC RV3032 RTC",
   "version": "0.1",
   "kicad": "10.0.9",
-  "board_sha256": "1c9125ea50c1368022a32d122476e4a72e97a5eb8e1a41d8300ab5350b7ce321",
+  "board_sha256": "58fa671495be3d9b79b54de185e6935ffba40bfdf590dbd8e2c425e08ab2b883",
   "status": "REVIEW ONLY",
   "findings": [
     "Project settings missing - KiCad defaults active",
     "Schematic missing - ERC, parity and schematic BOM blocked",
-    "DRC saved - 14 errors",
-    "DRC refill - 14 errors",
     "rv3032_xiao-B_Cu.gbl differs from review",
     "rv3032_xiao-B_Mask.gbs differs from review",
     "rv3032_xiao-B_Silkscreen.gbo differs from review",
@@ -22,15 +20,15 @@
     "Centroid differs from review"
   ],
   "review_xor_mm2": {
-    "rv3032_xiao-B_Cu.gbl": 219.79847976,
-    "rv3032_xiao-B_Mask.gbs": 99.46472382,
+    "rv3032_xiao-B_Cu.gbl": 199.15372542,
+    "rv3032_xiao-B_Mask.gbs": 101.6718839,
     "rv3032_xiao-B_Paste.gbp": 0.0,
-    "rv3032_xiao-B_Silkscreen.gbo": 39.52018799,
-    "rv3032_xiao-Edge_Cuts.gm1": 1.37158696,
-    "rv3032_xiao-F_Cu.gtl": 207.28691464,
-    "rv3032_xiao-F_Mask.gts": 95.07554578,
+    "rv3032_xiao-B_Silkscreen.gbo": 41.49218853,
+    "rv3032_xiao-Edge_Cuts.gm1": 0.66175859,
+    "rv3032_xiao-F_Cu.gtl": 206.17055834,
+    "rv3032_xiao-F_Mask.gts": 96.48551956,
     "rv3032_xiao-F_Paste.gtp": 25.43014853,
-    "rv3032_xiao-F_Silkscreen.gto": 14.97217171
+    "rv3032_xiao-F_Silkscreen.gto": 14.97217168
   },
   "refill_xor_mm2": {
     "rv3032_xiao-F_Cu.gtl": 0.0,
@@ -38,12 +36,16 @@
   },
   "drills_mm": {
     "PTH": {
-      "0.3": 26,
+      "0.3": 21,
       "1.0": 14
     },
     "NPTH": {
       "2.2": 2
     }
+  },
+  "headers": {
+    "minimum_edge_mm": 0.5254,
+    "minimum_annular_ring_mm": 0.25
   },
   "probes": {
     "TP3": {
@@ -108,7 +110,7 @@
     "rear": {
       "mask_openings": 24,
       "min_web_mm": 0.2,
-      "silk_to_mask_mm": 0.11281,
+      "silk_to_mask_mm": 0.11282,
       "npth_to_copper_mm": 1.35,
       "untented_vias": []
     }
@@ -149,12 +151,12 @@
       ]
     },
     "saved": {
-      "violations": 14,
+      "violations": 0,
       "additional": 0,
       "opens": 0
     },
     "refill": {
-      "violations": 14,
+      "violations": 0,
       "additional": 0,
       "opens": 0
     },

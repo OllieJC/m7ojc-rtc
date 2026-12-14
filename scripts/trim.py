@@ -106,6 +106,9 @@ def shorten(pcb):
         pts = items(items(zone, "polygon")[0], "pts")[0]
         if items(zone, "keepout") and len(pts) == 65 and min(p[2] for p in pts[1:]) >= 20.2:
             pcb.remove(zone)
+    for group in items(pcb, "group"):
+        if group[1] == "Rear legend":
+            pcb.remove(group)
     for text in items(pcb, "gr_text"):
         if field(text, "layer") == "B.SilkS" and items(text, "at")[0][2] > CUT:
             pcb.remove(text)
@@ -142,12 +145,21 @@ def inspect_trim(board, fab, report, cli):
     legends = items(pcb, "gr_text")
     if {field(t, "layer") for t in legends if t[1] == "VUSB"} != {"F.Fab", "B.SilkS"}:
         problems.append("Check VUSB legend")
-    name = "RV-3032 RTC\nM7OJC v0.1"
-    if not any(
-        t[1] == name and field(t, "layer") == "B.SilkS" and items(t, "at")[0][1:3] == [8.9, 22.3]
-        for t in legends
+    title = ["RV-3032 RTC", "M7OJC v0.1", "WayWayWay"]
+    lines = [t for t in legends if field(t, "layer") == "B.SilkS" and t[1] in title]
+    lines.sort(key=lambda t: items(t, "at")[0][2])
+    if (
+        [t[1] for t in lines] != title
+        or [items(t, "at")[0][1:] for t in lines] != [[8.9, y, 0] for y in (21.69, 22.84, 23.99)]
+        or any(items(t, "effects") != items(lines[0], "effects") for t in lines)
     ):
-        problems.append("Check rear title")
+        problems.append("Check rear title and spacing")
+    outline = {
+        tuple(items(l, k)[0][1:]) for l in items(pcb, "gr_line")
+        if field(l, "layer") == "Dwgs.User" for k in ("start", "end")
+    }
+    if outline != {(0, 0), (17.8, 0), (0, CUT), (17.8, CUT)}:
+        problems.append("Check XIAO body reference")
     for x in (1.28, 16.52):
         pins = [t for t in legends if field(t, "layer") == "B.SilkS"]
         names = [f"D{i}" for i in range(7)] if x == 1.28 else (
@@ -155,7 +167,7 @@ def inspect_trim(board, fab, report, cli):
         )
         column = 3.25 if x == 1.28 else 15.26
         for i, label in enumerate(names):
-            row = round(1.28 + 2.54 * i, 2)
+            row = round(2.88 + 2.54 * i, 2)
             if not any(t[1] == label and items(t, "at")[0][1:3] == [column, row] for t in pins):
                 problems.append(f"Check {label} header legend")
     for layer in ("B.SilkS", "F.SilkS"):
@@ -166,15 +178,14 @@ def inspect_trim(board, fab, report, cli):
         ]
         if marks or any(t[1] == "TRIM" for t in legends):
             problems.append(f"Unexpected {layer} cut marking")
-    for x in (2.4, 15.4):
-        centre = (x, 22.6)
+    for centre in [(2.4, 2.4), (15.4, 2.4), (2.4, 22.6), (15.4, 22.6)]:
         if not any(
             field(arc, "layer") == "Edge.Cuts"
             and all(abs(dist(centre, items(arc, k)[0][1:]) - 2.4) < 0.00001
                     for k in ("start", "mid", "end"))
             for arc in items(pcb, "gr_arc")
         ):
-            problems.append(f"Check mounting corner at {centre}")
+            problems.append(f"Check 2.4 mm corner at {centre}")
     runs = check_routing(pcb, problems)
     stage = fab.parent / "trimmed"
     shutil.copytree(board.parent, stage, ignore=shutil.ignore_patterns("*.kicad_prl", "*-backups"))

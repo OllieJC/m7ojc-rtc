@@ -121,6 +121,40 @@ def connectivity(sides, plated):
     )
 
 
+def check_headers(data, holes, errors):
+    """Centre Seeed's seven-pin grid on the 17.8 × 21 mm XIAO body."""
+    expected = {
+        (ref, str(i + 1)): (round(8.9 + dx, 2), round(-10.5 + (3 - i) * 2.54, 2))
+        for ref, dx in (("J1", -7.62), ("J2", 7.62))
+        for i in range(7)
+    }
+    # The four R2.4 corners are also checked directly on Edge.Cuts.
+    body = box(2.4, -22.6, 15.4, -2.4).buffer(2.4, quad_segs=256)
+    gaps, rings = [], []
+    for layer in (".gtl", ".gbl"):
+        seen = Counter()
+        for obj in GerberFile.open(data[layer][1]).objects:
+            key = obj.attrs.get(".P", ())[:2] if isinstance(obj.attrs, dict) else ()
+            if key not in expected:
+                continue
+            seen[key] += 1
+            x, y = expected[key]
+            pad = compose([obj])
+            x0, y0, x1, y1 = pad.bounds
+            size = (round(x1 - x0, 5), round(y1 - y0, 5))
+            if (obj.x, obj.y) != (x, y) or holes[x, y, 1.0] != 1 or size != (1.5, 1.8):
+                errors.append(f"Check {key[0]} pad {key[1]} and drill on {layer}")
+            gaps.append(pad.distance(body.boundary) if body.covers(pad) else 0)
+            rings.append(Point(x, y).distance(pad.boundary) - 0.5)
+        if seen != Counter(expected.keys()):
+            errors.append(f"Check header pad count on {layer}")
+    clearance = round(min(gaps, default=0), 4)
+    ring = round(min(rings, default=0), 4)
+    if clearance < 0.5 or ring < 0.25:
+        errors.append("Check header edge clearance and annular ring")
+    return {"minimum_edge_mm": clearance, "minimum_annular_ring_mm": ring}
+
+
 def inspect_plots(native, refill):
     from zipfile import ZipFile
 
@@ -160,7 +194,7 @@ def inspect_plots(native, refill):
         if hits[kind] != drills(Path("gerbers") / path.name):
             errors.append(f"{kind} drill data changed")
         counts[kind] = dict(Counter(str(d) for x, y, d in hits[kind].elements()))
-    if counts != {"PTH": {"0.3": 26, "1.0": 14}, "NPTH": {"2.2": 2}}:
+    if counts != {"PTH": {"0.3": 21, "1.0": 14}, "NPTH": {"2.2": 2}}:
         errors.append("Unexpected drill schedule")
 
     nets, pads, issues = connectivity([data[".gtl"], data[".gbl"]], hits["PTH"])
@@ -168,10 +202,7 @@ def inspect_plots(native, refill):
     mounting = [(2.4, -22.6, 2.2), (15.4, -22.6, 2.2)]
     if hits["NPTH"] != Counter(mounting):
         errors.append("Check mounting hole positions")
-    for ref, x in (("J1", 1.28), ("J2", 16.52)):
-        for i in range(7):
-            if pads[f"{ref}.{i + 1}"][:2] != (x, round(-1.28 - 2.54 * i, 2)):
-                errors.append(f"Check {ref} alignment")
+    headers = check_headers(data, hits["PTH"], errors)
     for ref, y in (("J3", -5.275), ("J4", -19.725)):
         if any(pads[f"{ref}.{i}"][1] != y for i in range(1, 5)):
             errors.append(f"Check {ref} placement")
@@ -255,6 +286,7 @@ def inspect_plots(native, refill):
         "review_xor_mm2": differences,
         "refill_xor_mm2": redrawn,
         "drills_mm": counts,
+        "headers": headers,
         "probes": probes,
         "battery": {"copper_mm": lands, "openings_mm": battery, "pitch_mm": pitch, "gap_mm": gap},
         "copper": nets,

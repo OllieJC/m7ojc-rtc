@@ -1,8 +1,8 @@
 # M7OJC RV3032 RTC 0.1
 
-**Engineering review only.** [DRC failed](verification/). The schematic and project settings are missing.
+**Engineering review only.** [PCB DRC passed](verification/) with KiCad defaults. The schematic and project settings are missing.
 
-17.8 × 25 mm. D0 and VUSB sit 1.28 mm from the top and side edges. The [21 mm option](manufacturing/) omits J4 and both mounting holes.
+17.8 × 25 mm. The XIAO header grid starts 2.88 mm from the VUSB edge, 1.28 mm from each side. The [21 mm option](manufacturing/) omits J4 and both mounting holes.
 
 [Front](docs/renders/front.png) · [Rear](docs/renders/rear.png) · [Nine-part assembly](docs/renders/assembly.png) · [21 mm without J4](docs/renders/trimmed.png)
 
