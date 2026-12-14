@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "date": "2026-12-14T22:17:01",
+    "date": "2026-12-14T22:32:18",
     "generator": "KiCad 10.0.9",
     "project": "rv3032_xiao",
     "board_name": "rv3032_xiao"
@@ -12,8 +12,8 @@
     "area": "440.044 mm²",
     "front_component_density": "69.48",
     "back_component_density": "19.48",
-    "front_copper_area": "275.618 mm²",
-    "back_copper_area": "265.937 mm²",
+    "front_copper_area": "275.667 mm²",
+    "back_copper_area": "264.105 mm²",
     "min_track_clearance": "0.2045 mm",
     "min_track_width": "0.2000 mm",
     "min_drill_diameter": "0.3000 mm",

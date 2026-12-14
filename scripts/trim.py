@@ -143,8 +143,13 @@ def inspect_trim(board, fab, report, cli):
     if not same:
         problems.append("Pad assignments differ from the recovered PCB")
     legends = items(pcb, "gr_text")
-    if {field(t, "layer") for t in legends if t[1] == "VUSB"} != {"F.Fab", "B.SilkS"}:
-        problems.append("Check VUSB legend")
+    groups = {g[1] for g in items(pcb, "group")}
+    if not {"D0", "VUSB", "EIA Codes"} <= groups:
+        problems.append("Check grouped front legends")
+    for name in ("D0", "VUSB"):
+        layers = {field(t, "layer") for t in legends if t[1] == name}
+        if layers != {"F.Fab", "B.SilkS"}:
+            problems.append(f"Check {name} orientation label")
     title = ["RV-3032 RTC", "M7OJC v0.1", "WayWayWay"]
     lines = [t for t in legends if field(t, "layer") == "B.SilkS" and t[1] in title]
     lines.sort(key=lambda t: items(t, "at")[0][2])

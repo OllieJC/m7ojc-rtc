@@ -65,6 +65,11 @@ def assemble(xml, pos, paste, out):
             if pin.get("populate") == "true":
                 require(ref not in parts, f"Duplicate IPC reference {ref}")
                 parts[ref] = (fields["Value"], pin.get("packageRef"), fields.get("MPN"))
+    for name, expected in {
+        "U1": "RV-3032-C7", "C1": "100nF", "C2": "100nF", "R1": "4k7", "R2": "4k7",
+        "R3": "10k", "R4": "330R", "R5": "10k",
+    }.items():
+        require(name in parts and parts[name][0] == expected, f"Check RTC circuit value for {name}")
     original = read(REVIEW / "Centroid_No_RTC.csv")
     approved = {r["Ref"]: r for r in original}
     require(

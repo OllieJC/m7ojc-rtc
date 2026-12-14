@@ -2,7 +2,7 @@
   "project": "M7OJC RV3032 RTC",
   "version": "0.1",
   "kicad": "10.0.9",
-  "board_sha256": "7b7a8ddb57324d041439be1328cd5176cdf9792ef6cc450ee925a9f13dcc05c9",
+  "board_sha256": "58784822dd91fb35bcfd3ef4a4feed566bf66e5e67f433548a25448e1b5df972",
   "status": "REVIEW ONLY",
   "findings": [
     "Project settings missing - KiCad defaults active",
@@ -20,15 +20,15 @@
     "Centroid differs from review"
   ],
   "review_xor_mm2": {
-    "rv3032_xiao-B_Cu.gbl": 199.86827271,
-    "rv3032_xiao-B_Mask.gbs": 101.6718839,
+    "rv3032_xiao-B_Cu.gbl": 200.95097414,
+    "rv3032_xiao-B_Mask.gbs": 100.5018839,
     "rv3032_xiao-B_Paste.gbp": 0.0,
-    "rv3032_xiao-B_Silkscreen.gbo": 41.58118366,
+    "rv3032_xiao-B_Silkscreen.gbo": 41.58118359,
     "rv3032_xiao-Edge_Cuts.gm1": 0.66175859,
-    "rv3032_xiao-F_Cu.gtl": 205.38162903,
+    "rv3032_xiao-F_Cu.gtl": 205.32381464,
     "rv3032_xiao-F_Mask.gts": 95.92941202,
     "rv3032_xiao-F_Paste.gtp": 24.29717422,
-    "rv3032_xiao-F_Silkscreen.gto": 15.09334008
+    "rv3032_xiao-F_Silkscreen.gto": 14.7111109
   },
   "refill_xor_mm2": {
     "rv3032_xiao-F_Cu.gtl": 0.0,
@@ -67,6 +67,22 @@
       "centre_distance_mm": 2.2
     }
   },
+  "rtc": {
+    "part": "RV-3032-C7",
+    "pin_nets": [
+      "/VBAT",
+      "/SDA",
+      "/INT",
+      "/EVI",
+      "/GND",
+      "/VIN",
+      "/CLKOUT",
+      "/SCL"
+    ],
+    "body_to_other_front_openings_mm": 0.6157,
+    "body_to_plated_drill_mm": 0.375,
+    "findings": []
+  },
   "legends": {
     "eia_to_mask_mm": {
       "R1": 0.275,
@@ -84,7 +100,10 @@
     "selector_gaps_mm": {
       "SDA": 0.2671,
       "SCL": 0.2843
-    }
+    },
+    "d2_to_jp1_mm": 0.6486,
+    "vusb_to_header_mm": 0.205,
+    "eia_key_to_mask_mm": 0.9781
   },
   "battery": {
     "copper_mm": [

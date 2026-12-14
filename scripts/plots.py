@@ -191,7 +191,96 @@ def check_legends(data, pads, errors):
         links[name] = round(text.distance(opening), 4)
         if not 0.2 <= links[name] <= 0.35:
             errors.append(f"Check {name} legend spacing")
-    return {"eia_to_mask_mm": gaps, "battery_to_headers_mm": margins, "selector_gaps_mm": links}
+    # The front lettering uses the graphic strokes of the EIA codes.
+    for name, cx in [("D0", 3.85), ("VUSB", 13.95)]:
+        label = silk.intersection(box(cx - 1.5, -3.6, cx + 1.5, -2.1))
+        x0, y0, x1, y1 = label.bounds
+        if (len(get_parts(label)) != len(name) or round(y1 - y0, 3) != 0.8
+                or abs((x0 + x1) / 2 - cx) > 0.01):
+            errors.append(f"Check front {name} size and alignment")
+    key = silk.intersection(box(3, -17.5, 6.5, -15))
+    if len(get_parts(key)) != 8 or not silk.intersection(box(0, -25, 17.8, -17.5)).is_empty:
+        errors.append("Check EIA key beside the test pads and clear lower front")
+    d2 = rear.intersection(box(2, -8.6, 4, -7.3))
+    jp1 = data[".gbs"][0].intersection(box(3, -8.7, 7.2, -7.2))
+    d2_gap = round(d2.distance(jp1), 4)
+    if d2.is_empty or jp1.is_empty or d2_gap < 0.6:
+        errors.append("Check D2 legend against JP1")
+    # A fitted 2.54 mm header body extends beyond its mask openings.
+    vusb = silk.intersection(box(12, -3.6, 16, -2.1))
+    header_gap = round(pads["J2.1"][0] - 1.27 - vusb.bounds[2], 4)
+    if vusb.is_empty or header_gap < 0.2 or vusb.distance(mask) < 0.2:
+        errors.append("Check VUSB clearance to J2 and J3")
+    return {
+        "eia_to_mask_mm": gaps, "battery_to_headers_mm": margins, "selector_gaps_mm": links,
+        "d2_to_jp1_mm": d2_gap, "vusb_to_header_mm": header_gap,
+        "eia_key_to_mask_mm": round(key.distance(mask), 4),
+    }
+
+
+def check_rtc(data, pads, holes, errors):
+    """RV-3032-C7 application manual sections 2, 8 and 9. Gerber Y is up."""
+    from shapely import get_parts
+
+    issues = []
+    expected = {
+        "U1": "VBAT SDA INT EVI GND VIN CLKOUT SCL",
+        "C1": "VIN GND", "C2": "VBAT GND", "W1": "CELL_PLUS GND",
+        "R1": "VIN SDA", "R2": "VIN SCL", "R3": "EVI GND",
+        "R4": "CELL_PLUS VBAT", "R5": "VIN INT", "JP1": "INT D2",
+        "J3": "GND VIN SDA SCL", "J4": "GND VIN SDA SCL",
+    }
+    for ref, nets in expected.items():
+        for i, net in enumerate(nets.split(), 1):
+            if pads[f"{ref}.{i}"][2] != "/" + net:
+                issues.append(f"Check {ref}.{i} connection to {net}")
+    for pin, net in {
+        "J1.3": "/D2", "J1.5": "/D4", "J1.6": "/D5", "J2.1": "unconnected-(J2-Pad1)",
+        "J2.2": "/GND", "J2.3": "/VIN",
+    }.items():
+        if pads[pin][2] != net:
+            issues.append(f"Check XIAO connection {pin}")
+    # Bound the centred package at the specified +0.1 mm length and width limits.
+    cx, cy = 8.9, -12
+    body = box(cx - 1.65, cy - 0.8, cx + 1.65, cy + 0.8)
+    openings = get_parts(data[".gts"][0])
+    lands = {
+        obj.attrs[".P"][1]: compose([obj])
+        for obj in GerberFile.open(data[".gtl"][1]).objects
+        if isinstance(obj.attrs, dict) and obj.attrs.get(".P", ())[:1] == ("U1",)
+    }
+    region = box(cx - 1.7, cy - 1.1, cx + 1.7, cy + 1.1)
+    paste = data[".gtp"][0].intersection(region)
+    pattern = []
+    # Pin 1 is bottom left. Both rows run anticlockwise in the front view.
+    for i, dx in enumerate((-1.35, -0.45, 0.45, 1.35), 1):
+        for pin, dy in [(i, -0.6), (9 - i, 0.6)]:
+            x, y = round(cx + dx, 3), round(cy + dy, 3)
+            land = box(x - 0.25, y - 0.4, x + 0.25, y + 0.4)
+            pattern.append(land)
+            if (pads[f"U1.{pin}"][:2] != (x, y)
+                    or lands[str(pin)].symmetric_difference(land).area > 1e-7):
+                issues.append(f"Check U1 copper pad {pin}")
+    target = union_all(pattern)
+    if paste.symmetric_difference(target).area > 1e-7:
+        issues.append("Check U1 full paste")
+    mask = data[".gts"][0].intersection(region)
+    # KiCad plots a 0.05 mm radial expansion with polygonal corners.
+    if (len(get_parts(mask)) != 8 or not mask.covers(target.buffer(0.049))
+            or not target.buffer(0.051).covers(mask)):
+        issues.append("Check U1 mask openings")
+    clearance = min(body.distance(g) for g in openings if not g.intersects(target))
+    drill_gap = min(body.distance(Point(x, y)) - d / 2 for x, y, d in holes)
+    if clearance < 0.25 or drill_gap < 0.25:
+        issues.append("Check RTC package clearance to adjacent openings and drills")
+    errors.extend(issues)
+    return {
+        "part": "RV-3032-C7",
+        "pin_nets": [pads[f"U1.{i}"][2] for i in range(1, 9)],
+        "body_to_other_front_openings_mm": round(clearance, 4),
+        "body_to_plated_drill_mm": round(drill_gap, 4),
+        "findings": issues,
+    }
 
 
 def inspect_plots(native, refill):
@@ -332,6 +421,7 @@ def inspect_plots(native, refill):
         "drills_mm": counts,
         "headers": headers,
         "probes": probes,
+        "rtc": check_rtc(data, pads, hits["PTH"], errors),
         "legends": check_legends(data, pads, errors),
         "battery": {"copper_mm": lands, "openings_mm": battery, "pitch_mm": pitch, "gap_mm": gap},
         "copper": nets,
