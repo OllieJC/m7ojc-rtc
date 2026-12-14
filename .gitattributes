@@ -1,0 +1,7 @@
+# Keep supplied downloads and upstream licence headers byte exact.
+/assembly/*_No_RTC.csv -text
+/gerbers/* -text
+/project/design/* -text
+*.step -text
+*.zip binary
+*.png binary

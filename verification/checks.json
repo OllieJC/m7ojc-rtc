@@ -1,0 +1,92 @@
+{
+  "project": "M7OJC RV3032 RTC",
+  "version": "0.1",
+  "kicad": "10.0.9",
+  "board_sha256": "b2be7905dc865454786bdaaf6d6153227c2952a6cdbc722e6ac1d61ab7f809fa",
+  "status": "REVIEW ONLY",
+  "findings": [
+    "Project settings missing - KiCad defaults active",
+    "Schematic missing - ERC, parity and schematic BOM blocked",
+    "DRC saved - 23 errors",
+    "DRC refill - 21 errors",
+    "rv3032_xiao-F_Mask.gts differs from review",
+    "Zone refill changes copper"
+  ],
+  "review_xor_mm2": {
+    "rv3032_xiao-B_Cu.gbl": 0.0,
+    "rv3032_xiao-B_Mask.gbs": 0.0,
+    "rv3032_xiao-B_Paste.gbp": 0.0,
+    "rv3032_xiao-B_Silkscreen.gbo": 0.0,
+    "rv3032_xiao-Edge_Cuts.gm1": 0.0,
+    "rv3032_xiao-F_Cu.gtl": 0.0,
+    "rv3032_xiao-F_Mask.gts": 0.00942688,
+    "rv3032_xiao-F_Paste.gtp": 0.0,
+    "rv3032_xiao-F_Silkscreen.gto": 0.0
+  },
+  "refill_xor_mm2": {
+    "rv3032_xiao-F_Cu.gtl": 8.79572296,
+    "rv3032_xiao-B_Cu.gbl": 11.24457536
+  },
+  "drills_mm": {
+    "PTH": {
+      "0.3": 36,
+      "1.0": 14
+    },
+    "NPTH": {
+      "2.2": 2
+    }
+  },
+  "copper": {
+    "split_nets": [],
+    "joined_nets": [
+      [
+        "/D4",
+        "/SDA"
+      ],
+      [
+        "/D5",
+        "/SCL"
+      ]
+    ],
+    "ground_groups": 1,
+    "named_nets": 21,
+    "pads": 60
+  },
+  "layers": {
+    "front": {
+      "mask_openings": 56,
+      "min_web_mm": 0.25,
+      "silk_to_mask_mm": 0.165,
+      "npth_to_copper_mm": 1.29711,
+      "untented_vias": []
+    },
+    "rear": {
+      "mask_openings": 24,
+      "min_web_mm": 0.2,
+      "silk_to_mask_mm": 0.185,
+      "npth_to_copper_mm": 1.29711,
+      "untented_vias": []
+    }
+  },
+  "links": {
+    "JP4": {
+      "1-2_copper_mm": 0.0,
+      "2-3_copper_mm": 0.2
+    },
+    "JP5": {
+      "1-2_copper_mm": 0.0,
+      "2-3_copper_mm": 0.2
+    },
+    "JP1": {
+      "1-2_copper_mm": 0.0
+    }
+  },
+  "assembly": {
+    "bom_matches_review": true,
+    "centroid_matches_review": true,
+    "top_placements": 9,
+    "purchasing_lines": 5,
+    "native_paste_flashes": 34,
+    "stencil_flashes": 26
+  }
+}

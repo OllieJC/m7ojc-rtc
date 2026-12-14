@@ -1,0 +1,104 @@
+(footprint "Battery_Wire_Pads"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "4659098a-77ee-4760-a044-5a7f4c1d96d9")
+		(effects
+			(font
+				(size 0.65 0.65)
+				(thickness 0.1)
+			)
+		)
+	)
+	(property "Value" "Battery_Wire_Pads"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "c04b9019-ec0e-42c9-b084-990f1bcaef70")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3097cd2b-ad5c-45fa-967f-2ae4342bd325")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ee6d267f-3ee7-44ed-8887-4f3b519ec0f5")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Assembly" "Two large rear SMT solder lands, 2.5 x 3.0 mm on 3.4 mm centres, no paste. Rear VBAT label is pin 1 CELL_PLUS before R4; GND is pin 2. TP3 VBAT measures the RTC side after R4. Strain-relieve external cell harness and verify polarity."
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "243d84bf-7d27-4562-8eca-27b65451c2c4")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Position File" "Exclude"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "056d725a-2f5f-4096-b1cf-f49bbcd55a29")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd exclude_from_pos_files exclude_from_bom)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -3.2 -1.75)
+		(end 3.2 1.75)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "8e6f590a-b517-4d21-853b-2681ca9d9939")
+	)
+	(pad "1" smd roundrect
+		(at -1.7 0)
+		(size 2.5 3)
+		(layers "F.Cu" "F.Mask")
+		(roundrect_rratio 0.15)
+		(thermal_bridge_angle 45)
+		(uuid "2587c904-df2d-4159-ac49-75787a603517")
+	)
+	(pad "2" smd roundrect
+		(at 1.7 0)
+		(size 2.5 3)
+		(layers "F.Cu" "F.Mask")
+		(roundrect_rratio 0.15)
+		(thermal_bridge_angle 45)
+		(uuid "66765ef2-dc2e-48f7-9e51-6a2219f0f4fe")
+	)
+	(embedded_fonts no)
+)

@@ -1,0 +1,212 @@
+"""Measure the actual plotted artwork in millimetres, including clear regions."""
+
+import warnings
+from collections import Counter
+from itertools import groupby, pairwise
+from pathlib import Path
+
+from gerbonara import ExcellonFile, GerberFile
+from gerbonara import graphic_primitives as gp
+from gerbonara.utils import MM
+from shapely import LineString, Point, Polygon, box, union_all
+from shapely.affinity import rotate
+
+
+def geometry(p):
+    if isinstance(p, gp.Circle):
+        return Point(p.x, p.y).buffer(p.r, quad_segs=64)
+    if isinstance(p, gp.Line):
+        line = LineString([(p.x1, p.y1), (p.x2, p.y2)])
+        return line.buffer(p.width / 2, quad_segs=64)
+    if isinstance(p, gp.Rectangle):
+        rect = box(p.x - p.w / 2, p.y - p.h / 2, p.x + p.w / 2, p.y + p.h / 2)
+        return rotate(rect, -p.rotation, use_radians=True)
+    if isinstance(p, (gp.Arc, gp.ArcPoly)):
+        # Gerber regions can use zero-width cut-ins around holes.
+        poly = p.to_arc_poly().approximate_arcs(max_error=0.0001)
+        return Polygon(poly.outline).buffer(0)
+    raise ValueError(f"Unexpected primitive {p}")
+
+
+def artwork(path):
+    shapes = (p for obj in GerberFile.open(path).objects for p in obj.to_primitives(MM))
+    result = Polygon()
+    for dark, items in groupby(shapes, lambda p: p.polarity_dark):
+        area = union_all([geometry(p) for p in items], grid_size=0.000001)
+        result = result.union(area) if dark else result.difference(area)
+    return result
+
+
+def drills(path):
+    with warnings.catch_warnings():
+        # KiCad emits absolute mode just after the Excellon header.
+        warnings.filterwarnings(
+            "ignore", ".*G90 header statement found after end of header", SyntaxWarning
+        )
+        hits = ExcellonFile.open(path).objects
+    result = Counter()
+    for hit in hits:
+        [p] = hit.to_primitives(MM)
+        if not isinstance(p, gp.Circle):
+            raise TypeError(f"Unsupported slot in {path}")
+        result[tuple(round(v, 6) for v in (p.x, p.y, 2 * p.r))] += 1
+    return result
+
+
+def connectivity(sides, plated):
+    """Link touching copper polygons through plated holes and check X2 nets."""
+    from collections import defaultdict
+
+    from shapely import get_parts
+
+    groups = {}
+    names = defaultdict(set)
+    pads = {}
+    copper = {}
+    errors = []
+    for side, (area, plot) in enumerate(sides):
+        copper[side] = list(get_parts(area))
+        for index in range(len(copper[side])):
+            groups[side, index] = (side, index)
+
+        for obj in GerberFile.open(plot).objects:
+            if not isinstance(obj.attrs, dict) or not obj.attrs.get(".N"):
+                continue
+            point = Point(obj.x, obj.y) if hasattr(obj, "x") else Point(obj.x1, obj.y1)
+            [index] = [i for i, p in enumerate(copper[side]) if p.covers(point)]
+            names[side, index].add(obj.attrs[".N"][0])
+            if ".P" in obj.attrs:
+                pads[".".join(obj.attrs[".P"][:2])] = (point.x, point.y, obj.attrs[".N"][0])
+
+    def root(key):
+        while key != groups[key]:
+            key = groups[key]
+        return key
+
+    for x, y, dia in plated:
+        ring = Point(x, y).buffer(dia / 2)
+        keys = []
+        for side, areas in copper.items():
+            [index] = [i for i, p in enumerate(areas) if p.covers(ring)]
+            keys.append(root((side, index)))
+        groups[keys[1]] = keys[0]
+
+    nets = defaultdict(set)
+    for key, labels in names.items():
+        nets[root(key)].update(labels)
+    split = [
+        n
+        for n, count in Counter(n for labels in nets.values() for n in labels).items()
+        if count > 1
+    ]
+    ties = sorted(sorted(labels) for labels in nets.values() if len(labels) > 1)
+    if len(pads) != 60 or sum("/GND" in labels for labels in nets.values()) != 1:
+        errors.append("Review pad count and ground continuity")
+    if split or ties != [["/D4", "/SDA"], ["/D5", "/SCL"]]:
+        errors.append("Check copper connectivity and selector ties")
+    return (
+        {
+            "split_nets": sorted(split),
+            "joined_nets": ties,
+            "ground_groups": sum("/GND" in labels for labels in nets.values()),
+            "named_nets": len(set().union(*nets.values())),
+            "pads": len(pads),
+        },
+        pads,
+        errors,
+    )
+
+
+def inspect_plots(native, refill):
+    from zipfile import ZipFile
+
+    from shapely import get_parts
+
+    errors = []
+    with ZipFile("RV3032_CompactLegends_Gerbers.zip") as archive:
+        if len(archive.namelist()) != 11:
+            raise ValueError("Expected nine review layers and two drill files")
+        for name in archive.namelist():
+            p = Path("gerbers") / name
+            if archive.read(name) != p.read_bytes():
+                raise ValueError(f"Review archive mismatch for {p}")
+    data = {}
+    differences = {}
+    for old in sorted(Path("gerbers").glob("*.g*")):
+        plot = native / old.name
+        geometry_now = artwork(plot)
+        data[plot.suffix] = geometry_now, plot
+        delta = geometry_now.symmetric_difference(artwork(old))
+        differences[plot.name] = round(delta.area, 8)
+        if delta.area > 1e-7:
+            errors.append(f"{plot.name} differs from review")
+    redrawn = {}
+    for ext in (".gtl", ".gbl"):
+        area, plot = data[ext]
+        revised = artwork(refill / plot.name)
+        redrawn[plot.name] = round(area.symmetric_difference(revised).area, 8)
+    if any(redrawn.values()):
+        errors.append("Zone refill changes copper")
+
+    hits = {}
+    counts = {}
+    for kind in ["PTH", "NPTH"]:
+        [path] = native.glob(f"*-{kind}.drl")
+        hits[kind] = drills(path)
+        if hits[kind] != drills(Path("gerbers") / path.name):
+            errors.append(f"{kind} drill data changed")
+        counts[kind] = dict(Counter(str(d) for x, y, d in hits[kind].elements()))
+    if counts != {"PTH": {"0.3": 36, "1.0": 14}, "NPTH": {"2.2": 2}}:
+        errors.append("Unexpected drill schedule")
+
+    nets, pads, issues = connectivity([data[".gtl"], data[".gbl"]], hits["PTH"])
+    errors.extend(issues)
+    checks = {}
+    for side in ("t", "b"):
+        cu, mask, silk = (data[".g" + side + ext][0] for ext in "lso")
+        openings = list(get_parts(mask))
+        web = min(a.distance(b) for i, a in enumerate(openings) for b in openings[i + 1 :])
+        exposed = [
+            (x, y) for x, y, d in hits["PTH"] if d == 0.3 and Point(x, y).distance(mask) < 0.325
+        ]
+        npth = min(Point(x, y).distance(cu) - d / 2 for x, y, d in hits["NPTH"])
+        checks["front" if side == "t" else "rear"] = {
+            "mask_openings": len(openings),
+            "min_web_mm": round(web, 5),
+            "silk_to_mask_mm": round(silk.distance(mask), 5),
+            "npth_to_copper_mm": round(npth, 5),
+            "untented_vias": exposed,
+        }
+        if exposed or silk.intersects(mask) or npth < 0 or web < 0.075:
+            errors.append(f"Inspect {side} mask, legend and drills")
+
+    back = data[".gbl"][0]
+    mask = data[".gbs"][0]
+    links = {}
+    for ref, expected in [
+        ("JP4", ["/D7", "/SDA", "/D4"]),
+        ("JP5", ["/D6", "/SCL", "/D5"]),
+        ("JP1", ["/INT", "/D2"]),
+    ]:
+        points = [pads[f"{ref}.{n + 1}"] for n in range(len(expected))]
+        if [p[2] for p in points] != expected:
+            errors.append(f"{ref} net assignment")
+        links[ref] = {}
+        for i, (left, right) in enumerate(pairwise(points)):
+            x, y = (left[0] + right[0]) / 2, left[1]
+            cut = LineString([(x, y - 0.5), (x, y + 0.5)])
+            section = cut.intersection(back)
+            width = round(section.length, 5)
+            links[ref][f"{i + 1}-{i + 2}_copper_mm"] = width
+            if width != (0.2 if i else 0) or (width and not mask.covers(section)):
+                errors.append(f"{ref} link {i + 1}-{i + 2}")
+    if not data[".gbp"][0].is_empty:
+        errors.append("Unexpected rear paste")
+    return {
+        "review_xor_mm2": differences,
+        "refill_xor_mm2": redrawn,
+        "drills_mm": counts,
+        "copper": nets,
+        "layers": checks,
+        "links": links,
+    }, errors

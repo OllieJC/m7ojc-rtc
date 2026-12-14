@@ -1,0 +1,132 @@
+(footprint "SolderSelector_3_Default_Right"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Three-way bare PCB selector; 0.9 x 1.2 mm lands on 1.2 mm pitch; pads 2-3 normally joined by an exposed 0.20 mm cuttable neck")
+	(property "Reference" "REF**"
+		(at 0 -1.2 0)
+		(layer "F.Fab")
+		(uuid "f95a7495-2ab7-4df0-8379-ef0b24e13c3a")
+		(effects
+			(font
+				(size 0.65 0.65)
+				(thickness 0.1)
+			)
+		)
+	)
+	(property "Value" "SolderSelector_3_Default_Right"
+		(at 0 1.2 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "529f921b-3f1d-47dd-b483-bc572b4dd34b")
+		(effects
+			(font
+				(size 0.65 0.65)
+				(thickness 0.1)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "317ed1f0-b7ed-44be-ac5e-d5498dd0c4db")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e1814975-60d6-40c5-86eb-b5677a18b1bd")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Assembly" "Bare rear three-pad PCB selector. Rear left pin 1 is alternate, middle pin 2 is RTC/Qwiic bus, right pin 3 is default. Factory copper neck shorts 2-3; net tie group 2,3. For the nRF52 Wio radio stack, cut 2-3 fully then solder 1-2 on both JP4 and JP5. Do not bridge all three pads. No purchased component or paste."
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "6ff3ab4d-39fb-4fa4-ad96-c07f624ac47b")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Position File" "Exclude"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "b8dac0ce-26fa-4c1b-849b-57b19fc006a0")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)
+	(net_tie_pad_groups "2, 3")
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_poly
+		(pts
+			(xy 0.35 -0.1) (xy 0.85 -0.1) (xy 0.85 0.1) (xy 0.35 0.1)
+		)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.Cu")
+		(uuid "230ece84-3d4a-4fdb-9c59-312a14333cd9")
+	)
+	(fp_rect
+		(start 0.4 -0.6)
+		(end 0.8 0.6)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.Mask")
+		(uuid "bcabe212-4efc-4b80-ba36-994ce41e4480")
+	)
+	(fp_rect
+		(start -1.9 -0.85)
+		(end 1.9 0.85)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "96622a13-1405-469f-9892-0c33c6a70b8c")
+	)
+	(pad "1" smd rect
+		(at -1.2 0)
+		(size 0.9 1.2)
+		(layers "F.Cu" "F.Mask")
+		(uuid "8c0dda7e-5e59-44c1-be02-87adf544a3f1")
+	)
+	(pad "2" smd rect
+		(at 0 0)
+		(size 0.9 1.2)
+		(layers "F.Cu" "F.Mask")
+		(uuid "0f56a1a6-2673-46b7-ac33-04385dde17f5")
+	)
+	(pad "3" smd rect
+		(at 1.2 0)
+		(size 0.9 1.2)
+		(layers "F.Cu" "F.Mask")
+		(uuid "671d15fa-77e3-45f7-ae3d-fb4c4783a3ef")
+	)
+	(embedded_fonts no)
+)

@@ -1,0 +1,4 @@
+(fp_lib_table
+    (version 7)
+    (lib (name "RTC_XIAO") (type "KiCad") (uri "${KIPRJMOD}/RTC_XIAO.pretty") (options "") (descr "M7OJC RV3032 RTC 0.1 - embedded footprints"))
+)
