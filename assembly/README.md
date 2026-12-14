@@ -10,7 +10,7 @@
 - Use the stencil in the selected ZIP. No rear paste. Omit J1, J2, battery and wires. For 21 mm, omit J4 and its paste.
 - Centroids use mm, KiCad absolute origin, negative Y below the top edge and rotation in degrees. J3 faces VUSB. J4 faces outwards between the holes.
 - U1 is Micro Crystal RV-3032-C7 TA QC. Pin 1 faces TP3 (VBAT) at lower left. TP1 is CLKOUT. Leave both bare.
-- R3 and R6 have 103 below them. The other EIA codes sit above their parts.
+- C1 and C2 have 104 below them. R3 and R6 have 103 below them. Other codes sit above their parts.
 - Leave JP1 (INT to D2) and JP2 (NO BAT) open at assembly. Keep JP4 and JP5 joined on pads 2-3.
 
 ## Configuration

@@ -2,7 +2,7 @@
   "project": "M7OJC RV3032 RTC",
   "version": "0.1",
   "kicad": "10.0.9",
-  "board_sha256": "f7a75ac7501325ee00be280b3b1d123bd023f58c181edc234684193db7738730",
+  "board_sha256": "4f8ca9946375d021970c53adfe8b00e2ec9c0de705434b2fe917cabc37ce48aa",
   "status": "REVIEW ONLY",
   "findings": [
     "Project settings missing - KiCad defaults active",
@@ -21,15 +21,15 @@
     "Centroid differs from review"
   ],
   "review_xor_mm2": {
-    "rv3032_xiao-B_Cu.gbl": 217.9235547,
+    "rv3032_xiao-B_Cu.gbl": 223.44920282,
     "rv3032_xiao-B_Mask.gbs": 131.80825113,
     "rv3032_xiao-B_Paste.gbp": 0.0,
     "rv3032_xiao-B_Silkscreen.gbo": 41.7416926,
     "rv3032_xiao-Edge_Cuts.gm1": 0.66175859,
-    "rv3032_xiao-F_Cu.gtl": 237.50691877,
+    "rv3032_xiao-F_Cu.gtl": 239.27315329,
     "rv3032_xiao-F_Mask.gts": 124.80528003,
     "rv3032_xiao-F_Paste.gtp": 24.44844393,
-    "rv3032_xiao-F_Silkscreen.gto": 15.34814525
+    "rv3032_xiao-F_Silkscreen.gto": 15.22937489
   },
   "refill_xor_mm2": {
     "rv3032_xiao-F_Cu.gtl": 0.0,
@@ -37,7 +37,7 @@
   },
   "drills_mm": {
     "PTH": {
-      "0.3": 24,
+      "0.3": 22,
       "0.65": 14,
       "1.0": 14
     },

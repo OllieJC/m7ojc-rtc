@@ -24,7 +24,7 @@ The 1.50 × 1.80 mm pads retain 1.00 mm drills. Minimum annular ring is 0.25 mm.
 - The plots show one ground network and no split nets. JP4 joins SDA to D4 and JP5 joins SCL to D5 through exposed 0.20 mm links. JP1 and JP2 are open, each with a 0.30 mm copper gap and 0.20 mm mask web.
 - Virtual cuts and bridges on the rear Gerber select D6 for SDA and D7 for SCL. Both I²C options pass with JP2 open and closed. Closing JP2 grounds only the free end of R6.
 - The vertical EIA Codes legend clears H1 by 0.575 mm and the nearest mask opening by 0.529 mm. The 21 mm cut falls between the words, 0.24 mm from each.
-- Front and rear minimum silk-to-mask gaps are 0.275 and 0.113 mm. Minimum mask webs are 0.25 and 0.20 mm. All 24 vias are tented.
+- Front and rear minimum silk-to-mask gaps are 0.275 and 0.113 mm. Minimum mask webs are 0.25 and 0.20 mm. All 22 vias are tented.
 
 ## RV-3032-C7
 

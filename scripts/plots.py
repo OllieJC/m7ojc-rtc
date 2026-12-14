@@ -214,7 +214,7 @@ def check_legends(data, pads, errors):
     for ref in ("R1", "R2", "R3", "R4", "R5", "R6", "C1", "C2"):
         x, y, _ = pads[f"{ref}.1"]
         mid = (y + pads[f"{ref}.2"][1]) / 2
-        cy = mid + (-1.95 if ref in ("R3", "R6") else 1.95)
+        cy = mid + (-1.95 if ref in ("R3", "R6", "C1", "C2") else 1.95)
         code = silk.intersection(box(x - 0.9, cy - 0.5, x + 0.9, cy + 0.5))
         if len(get_parts(code)) != 3:
             errors.append(f"Check {ref} EIA code")
@@ -382,7 +382,7 @@ def inspect_plots(native, refill):
         if hits[kind] != drills(Path("gerbers") / path.name):
             errors.append(f"{kind} drill data changed")
         counts[kind] = dict(Counter(str(d) for x, y, d in hits[kind].elements()))
-    if counts != {"PTH": {"0.3": 24, "0.65": 14, "1.0": 14}, "NPTH": {"2.2": 2}}:
+    if counts != {"PTH": {"0.3": 22, "0.65": 14, "1.0": 14}, "NPTH": {"2.2": 2}}:
         errors.append("Unexpected drill schedule")
 
     nets, pads, issues = connectivity([data[".gtl"], data[".gbl"]], hits["PTH"])
