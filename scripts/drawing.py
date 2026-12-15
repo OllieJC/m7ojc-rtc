@@ -78,7 +78,7 @@ def drawing(fab, positions, lines, target):
         polygon(land, "#95D0C2")
     for file in fab.glob("*.drl"):
         for x, y, diameter in drills(file):
-            if diameter >= 0.65:
+            if diameter >= 1.0:
                 dot(*xy(x, y), diameter * scale / 2, WHITE)
 
     for row in positions:
@@ -88,7 +88,7 @@ def drawing(fab, positions, lines, target):
             up = ref == "J3"
             rect(x - 39, y - 19, 78, 38, WHITE, 3)
             text(x, y + 1, ref, 12, INK, True, "middle")
-            text(x, y - 11, "VUSB edge" if up else "M2 edge", 8, TEAL, True, "middle")
+            text(x, y - 11, "D0 edge" if up else "M2 edge", 8, TEAL, True, "middle")
             dot(x + (1 if up else -1) * 1.5 * scale, y + (-1 if up else 1) * 2 * scale, 3, INK)
         elif ref == "U1":
             rect(x - 26, y - 11, 52, 22, GOLD if fitted else LIGHT, 2)
@@ -100,11 +100,12 @@ def drawing(fab, positions, lines, target):
             text(x, y - 3, ref, 10, INK, True, "middle")
             below = ref in {"R3", "R6", "C1", "C2"}
             text(x, y + (-35 if below else 29), codes[ref], 10, GOLD, True, "middle")
-    for x, y, label in [(1.7, -1.3, "D0"), (15.5, -1.3, "VUSB"),
-                        (8.9, -7.3, "EIA Codes"), (13.85, -19.2, "RTC")]:
-        text(*xy(x, y), label, 10, WHITE, True, "middle")
-    for x, name in zip([7.4, 8.4, 9.4, 10.4], "GVDC"):
-        text(*xy(x, -17.95), name, 9, WHITE, True, "middle")
+    text(*xy(1.7, -1.2), "D0", 10, WHITE, True, "middle")
+    for x, key in ((4.45, "EIA"), (13.35, "RTC")):
+        text(*xy(x, -19.21), key, 12, WHITE, True, "middle")
+    for y, letters in ((-7.15, "CDVG"), (-17.95, "GVDC")):
+        for x, name in zip([7.4, 8.4, 9.4, 10.4], letters):
+            text(*xy(x, y - 0.18), name, 9, WHITE, True, "middle")
     text(40, 54, "Top view", 10.5, INK, True)
     text(335, 54, "Reference only - use centroid for placement", 9, MUTED, False, "end")
     text(40, 35, "Dark dots mark pin 1. Gold numbers are EIA value codes.", 9.5, MUTED)
@@ -133,8 +134,8 @@ def drawing(fab, positions, lines, target):
     notes = [
         ("U1", "Pin 1 at lower left, towards the round VBAT test pad." if fitted else
          "Leave all eight lands unpasted and unpopulated."),
-        ("J3 / J4", "Openings face outwards. J3 faces VUSB and J4 faces the holes."),
-        ("J1 / J2", "Keep header holes and castellations bare. No headers or wires."),
+        ("J3 / J4", "Openings face outwards. J3 faces D0 and J4 faces the holes."),
+        ("J1 / J2", "Leave the 14 plated holes bare. No headers or wires."),
         ("Links", "Leave JP1 and JP2 open. Keep JP4 and JP5 joined on pads 2-3."),
         ("Stencil", "Use the supplied front paste only. No bottom assembly."),
         ("Placement", "Centroid in mm from upper left. Y decreases downwards."),
@@ -164,8 +165,8 @@ def fabrication(fab):
     page, text, rect, rule, dot = sheet()
     text(34, 556, "M7OJC RV3032 RTC", 22, INK, True)
     text(34, 536, "0.1    /    FABRICATION    /    Dimensions in mm", 10, TEAL, True)
-    text(807, 555, "Plated half-holes", 19, TEAL, True, "end")
-    text(807, 536, "Confirm paired hole spacing and panel layout before production", 10,
+    text(807, 555, "Through-hole headers", 19, TEAL, True, "end")
+    text(807, 536, "14 full plated holes on two rows at 2.54 mm pitch", 10,
          MUTED, False, "end")
     rule(34, 520, 807, TEAL)
 
@@ -183,7 +184,7 @@ def fabrication(fab):
     x1, y1 = x0 + 17.8 * scale, y0 - 25 * scale
     hits = [hit for path in fab.glob("*.drl") for hit in drills(path).elements()]
     counts = Counter(d for x, y, d in hits)
-    radii = {0.30: MUTED, 0.65: "#B66505", 1.0: TEAL, 2.2: INK}
+    radii = {0.30: MUTED, 1.0: TEAL, 2.2: INK}
     page.add(Rect(x0, y1, x1 - x0, y0 - y1, rx=2.4 * scale, ry=2.4 * scale,
                   fillColor=HexColor("#F1F7F6"), strokeColor=HexColor(INK), strokeWidth=1))
     for x, y, d in hits:
@@ -204,7 +205,7 @@ def fabrication(fab):
     line(dimension_x, y0 - 2.88 * scale, dimension_x, y0 - 5.42 * scale)
     rect(364, 392, 26, 13, WHITE)
     text(dimension_x, y0 - 4.36 * scale, "2.54", 9, INK, True, "middle")
-    text(34, 30, "Top view   /   VUSB at upper right   /   Full drill circles before routing",
+    text(34, 30, "Top view   /   D0 at upper left   /   Drill centres from Excellon",
          9.5, MUTED)
 
     x = 411
@@ -214,8 +215,8 @@ def fabrication(fab):
     for px, title in zip(columns, ["Diameter", "Qty", "Type", "Feature"]):
         text(px, 457, title, 9.5, WHITE, True)
     for i, (d, kind, detail) in enumerate([
-        (0.3, "PTH", "Via - tent both sides"), (.65, "PTH", "Half-hole - plate before routing"),
-        (1, "PTH", "Header - retain full hole"), (2.2, "NPTH", "M2 mounting hole"),
+        (0.3, "PTH", "Via - tent both sides"),
+        (1, "PTH", "Header - full plated hole"), (2.2, "NPTH", "M2 mounting hole"),
     ]):
         y = 430 - i * 24
         dot(421, y + 3, 4, radii[d])
@@ -223,14 +224,17 @@ def fabrication(fab):
             text(px, y, value, 10)
         rule(x, y - 8, 807)
 
-    text(x, 319, "Header detail", 14, INK, True)
-    rect(x, 226, 396, 79, "#F1F7F6")
-    line(440, 233, 440, 298, INK)
-    dot(440, 266, .325 * 54, radii[.65])
-    dot(440 + 1.28 * 54, 266, .5 * 54, TEAL)
-    text(550, 284, "0.455 mm nominal drill gap", 11, INK, True)
-    text(550, 265, "Route through the outer hole centres.", 10)
-    text(550, 247, "Header centres sit 1.28 mm in from each side.", 10)
+    text(x, 337, "Header detail", 14, INK, True)
+    rect(x, 226, 396, 95, "#F1F7F6")
+    line(440, 232, 440, 314, INK)
+    # Show a 1.5 x 1.8 mm oval pad at the same offset as the drill.
+    centre = 440 + 1.28 * 40
+    rect(centre - 30, 237, 60, 72, TEAL, 30)
+    dot(centre, 273, 20, WHITE)
+    text(550, 299, "1.00 mm plated through-hole", 11, INK, True)
+    text(550, 278, "Centres sit 1.28 mm in from each side.", 10)
+    text(550, 260, "Pad size 1.50 x 1.80 mm. Minimum ring 0.25 mm.", 10)
+    text(550, 242, "Leave both side edges unplated.", 10)
     text(x, 197, "Fabrication notes", 14, INK, True)
     notes = [
         "Two layers, 1.0 mm FR-4, 1 oz copper, lead-free HASL, 5/5 mil capability.",
@@ -238,7 +242,7 @@ def fabrication(fab):
         "Route to the profile centreline. All corners R2.40. Supply unscored.",
         "First header row 2.88 from top. M2 centres 2.40 from each adjacent edge.",
         "Preserve the 0.20 copper links on JP4 and JP5, pads 2-3.",
-        "Confirm panel rails, tabs and fiducials clear both castellated edges.",
+        "Confirm panel rails, tabs and fiducials before production.",
         "Check the two intended links during electrical test. Leave JP1 and JP2 open.",
     ]
     for i, note in enumerate(notes):

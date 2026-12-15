@@ -248,11 +248,12 @@ def evaluate(board, work, packages, version):
     problems.extend(trim_issues)
     problems.extend(issues)
     parts = assemble(xml, pos, fab / f"{STEM}-F_Paste.gtp", asm, report / "schematic-bom.csv")
-    # The original CompactLegends files predate the castellations and R6.
+    # The original CompactLegends files predate the XIAO grid alignment and R6.
     # Keep the historical differences, but gate new output on the latest v0.1 layout.
     results["layout_comparison"] = compare(fab, asm)
     for filename in results["layout_comparison"]["changed"]:
-        problems.append(f"{filename} differs from layout 8560170")
+        reference = results["layout_comparison"]["commit"][:7]
+        problems.append(f"{filename} differs from layout {reference}")
     summary = report / "checks.json"
     summary.write_text(
         json.dumps(

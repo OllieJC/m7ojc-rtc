@@ -81,9 +81,6 @@ def connectivity(sides, plated, *, alternate=False, battery_free=False):
             names[side, index].add(obj.attrs[".N"][0])
             if ".P" in obj.attrs:
                 key = ".".join(obj.attrs[".P"][:2])
-                # Record the XIAO hole as the pin centre. Check its paired flash separately.
-                if key.startswith(("J1.", "J2.")) and point.x in (0, 17.8):
-                    continue
                 pads[key] = (point.x, point.y, obj.attrs[".N"][0])
 
     def root(key):
@@ -138,10 +135,9 @@ def check_headers(data, holes, errors):
     }
     # The four R2.4 corners are also checked directly on Edge.Cuts.
     body = box(2.4, -22.6, 15.4, -2.4).buffer(2.4, quad_segs=256)
-    gaps, rings, webs = [], [], []
-    centres = [Point(x, y) for x, y, d in holes if d == 0.65]
-    half_gap = min((a.distance(b) - 0.65 for i, a in enumerate(centres)
-                    for b in centres[i + 1:]), default=0)
+    gaps, rings = [], []
+    if len(holes) != 36 or any(d not in (0.30, 1.0) for _, _, d in holes):
+        errors.append("Check plated holes - expected only vias and full header holes")
     for layer, mask in ((".gtl", ".gts"), (".gbl", ".gbs")):
         flashes = {}
         for obj in GerberFile.open(data[layer][1]).objects:
@@ -149,34 +145,27 @@ def check_headers(data, holes, errors):
             if key in expected:
                 flashes.setdefault(key, []).append(obj)
         for key, (x, y) in expected.items():
-            pair = flashes.get(key, [])
-            edge = 0 if key[0] == "J1" else 17.8
-            if len(pair) != 2 or pair[0].attrs[".N"] != pair[1].attrs[".N"]:
-                errors.append(f"Check paired flashes for {key} on {layer}")
+            pins = flashes.get(key, [])
+            if len(pins) != 1:
+                errors.append(f"Expected one through-hole pad for {key} on {layer}")
                 continue
-            pin, half = sorted(pair, key=lambda obj: abs(obj.x - x))
-            land, rim = compose([pin]), compose([half])
-            for obj, pad, cx, dia, height in (
-                (pin, land, x, 1.0, 1.8), (half, rim, edge, 0.65, 1.6)
-            ):
-                x0, y0, x1, y1 = pad.bounds
-                size = (round(x1 - x0, 5), round(y1 - y0, 5))
-                if ((obj.x, obj.y) != (cx, y) or holes[cx, y, dia] != 1
-                        or size != (1.5, height) or not data[mask][0].covers(pad)):
-                    errors.append(f"Check {key} drill, pad and opening at {cx} on {layer}")
-                rings.append(Point(cx, y).distance(pad.boundary) - dia / 2)
+            pin = pins[0]
+            land = compose(pins)
+            x0, y0, x1, y1 = land.bounds
+            size = (round(x1 - x0, 5), round(y1 - y0, 5))
+            if ((pin.x, pin.y) != (x, y) or holes[x, y, 1.0] != 1
+                    or size != (1.5, 1.8) or not data[mask][0].covers(land)):
+                errors.append(f"Check {key} drill, pad and opening on {layer}")
+            rings.append(Point(x, y).distance(land.boundary) - 0.5)
             gaps.append(land.distance(body.boundary) if body.covers(land) else 0)
-            webs.append(abs(x - edge) - (1 + 0.65) / 2)
-            if (not land.overlaps(rim) or Point(edge, y).distance(body.boundary) > 1e-6
-                    or y + 0.325 > -2.4):
-                errors.append(f"Check castellation continuity and corner at {key}")
+        if not all(body.covers(data[ext][0]) for ext in (layer, mask)):
+            errors.append(f"Check copper and mask at board edges on {layer}")
     clearance = round(min(gaps, default=0), 4)
     ring = round(min(rings, default=0), 4)
-    web = round(min(webs, default=0), 4)
-    if clearance < 0.5 or ring < 0.25 or web <= 0.4 or half_gap < 0.55:
-        errors.append("Check header clearance, spacing and annular ring")
+    if clearance < 0.5 or ring < 0.25:
+        errors.append("Check header clearance and annular ring")
     return {"full_hole_pad_to_edge_mm": clearance, "minimum_annular_ring_mm": ring,
-            "full_to_half_drill_gap_mm": web, "half_to_half_drill_gap_mm": round(half_gap, 4),
+            "full_holes": sum(n for (_, _, d), n in holes.items() if d == 1.0),
             "castellations": sum(n for (_, _, d), n in holes.items() if d == 0.65)}
 
 
@@ -243,15 +232,27 @@ def check_legends(data, pads, errors):
             errors.append(f"Check {name} legend spacing")
     # The front lettering uses the graphic strokes of the EIA codes.
     header_gaps = {}
-    for name, cx, pin in [("D0", 1.70, "J1.1"), ("VUSB", 15.55, "J2.1")]:
-        label = silk.intersection(box(cx - 1.5, -1.6, cx + 1.5, -0.4))
-        x0, y0, x1, y1 = label.bounds
-        px, py, _ = pads[pin]
-        header_gaps[name] = round(y0 - (py + 1.27), 4)
-        if (len(get_parts(label)) != len(name) or round(y1 - y0, 3) != 0.8
-                or abs((x0 + x1) / 2 - cx) > 0.01 or not x0 < px < x1
-                or header_gaps[name] < 0.2 or label.distance(mask) < 0.2):
-            errors.append(f"Check front {name} size, alignment and header clearance")
+    label = silk.intersection(box(0.2, -1.6, 3.2, -0.4))
+    x0, y0, x1, y1 = label.bounds
+    px, py, _ = pads["J1.1"]
+    header_gaps["D0"] = round(y0 - (py + 1.27), 4)
+    if (len(get_parts(label)) != 2 or round(y1 - y0, 3) != 0.8
+            or abs((x0 + x1) / 2 - 1.70) > 0.01 or not x0 < px < x1
+            or header_gaps["D0"] < 0.2 or label.distance(mask) < 0.2
+            or silk.intersects(box(14, -1.6, 17.5, -0.4))):
+        errors.append("Check D0 and clear front VUSB area")
+
+    voltage = rear.intersection(box(5.5, -18.7, 12.3, -17.55))
+    x0, y0, x1, y1 = voltage.bounds
+    end_gaps = {}
+    for name, a, b in [("D6", 2, 4), ("D7", 13, 16)]:
+        legend = rear.intersection(box(a, -19, b, -17))
+        end_gaps[name] = round(voltage.distance(legend), 4)
+    if (len(get_parts(voltage)) != 14 or round(y1 - y0, 3) != 0.80
+            or abs((x0 + x1) / 2 - 8.9) > 0.01 or abs((y0 + y1) / 2 + 18.12) > 0.01
+            or min(end_gaps.values()) < 1.5
+            or rear.intersects(box(5, -17.5, 12.5, -16.4))):
+        errors.append("Check the single centred VIN legend")
 
     def front_label(name, x, y, half_width, count, height=0.8):
         label = silk.intersection(box(x - half_width, y - 0.6, x + half_width, y + 0.6))
@@ -262,9 +263,18 @@ def check_legends(data, pads, errors):
             errors.append(f"Check front {name} position and clearance")
         return round(label.distance(mask), 4)
 
-    j3_mid = (pads["J3.1"][0] + pads["J3.4"][0]) / 2
-    key_gap = front_label("EIA Codes", j3_mid, -7.15, 2.5, 8)
-    rtc_gap = front_label("RTC", 13.35, pads["J4.1"][1] + 0.75, 1.2, 3, height=1.0)
+    row = pads["J4.1"][1] + 0.75
+    key_gap = front_label("EIA", 4.45, row, 1.2, 3, height=1.0)
+    rtc_gap = front_label("RTC", 13.35, row, 1.2, 3, height=1.0)
+    # J3 faces out of the opposite end. Follow its pad nets in front view.
+    top_labels = {}
+    for i, (letter, expected) in enumerate(zip("CDVG", ["/SCL", "/SDA", "/VIN", "/GND"])):
+        pad = f"J3.{4 - i}"
+        x, y, net = pads[pad]
+        if net != expected or abs(x - (7.4 + i)) > 0.001:
+            errors.append(f"Check {pad} net and position for {letter}")
+        gap = front_label(letter, x, y - 1.875, 0.45, 1)
+        top_labels[letter] = {"pad": pad, "net": net, "to_mask_mm": gap}
     # Physical order differs from the numerical order of the test points.
     test_labels = {}
     for letter, ref, expected in [
@@ -290,7 +300,8 @@ def check_legends(data, pads, errors):
         "eia_to_mask_mm": gaps, "battery_to_headers_mm": margins, "selector_gaps_mm": links,
         "d2_to_jp1_mm": d2_gap, "label_to_header_mm": header_gaps,
         "eia_key_to_mask_mm": key_gap, "rtc_to_mask_mm": rtc_gap,
-        "test_labels": test_labels,
+        "top_labels": top_labels, "test_labels": test_labels,
+        "voltage_to_header_labels_mm": end_gaps,
         "no_bat_to_mask_mm": round(no_bat.distance(data[".gbs"][0]), 4),
     }
 
@@ -398,7 +409,7 @@ def inspect_plots(native, refill):
         hits[kind] = drills(path)
         archived_drills[kind] = hits[kind] == drills(Path("gerbers") / path.name)
         counts[kind] = dict(Counter(str(d) for x, y, d in hits[kind].elements()))
-    if counts != {"PTH": {"0.3": 22, "0.65": 14, "1.0": 14}, "NPTH": {"2.2": 2}}:
+    if counts != {"PTH": {"0.3": 22, "1.0": 14}, "NPTH": {"2.2": 2}}:
         errors.append("Unexpected drill schedule")
 
     nets, pads, issues = connectivity([data[".gtl"], data[".gbl"]], hits["PTH"])

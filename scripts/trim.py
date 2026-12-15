@@ -141,9 +141,7 @@ def inspect_trim(board, fab, report, cli):
     original = sexpdata.loads((Path("project/design") / board.name).read_text())
     baseline = assignments(original)
     actual = assignments(pcb)
-    # Every header pin now has a second, identically numbered plated edge pad.
-    headers = Counter({k: v for k, v in baseline.items() if k[0] in ("J1", "J2")})
-    expected = baseline + headers
+    expected = baseline.copy()
     for name, old, new in [("JP4", "/D7", "/D6"), ("JP5", "/D6", "/D7")]:
         expected[name, "1", "smd", old] -= 1
         expected[name, "1", "smd", new] += 1
@@ -155,16 +153,17 @@ def inspect_trim(board, fab, report, cli):
     for part in items(pcb, "footprint"):
         if ref(part) not in ("J1", "J2"):
             continue
-        edge = [p for p in items(part, "pad") if items(p, "property")
-                and str(field(p, "property")) == "pad_prop_castellated"]
-        if sorted(p[1] for p in edge) != list("1234567") or any(
-            field(p, "drill") != 0.65 for p in edge
-        ):
-            problems.append(f"Check {ref(part)} castellated pad types")
+        pads = items(part, "pad")
+        if (part[1] != "RTC_XIAO:Header_1x07_P2.54"
+                or sorted(p[1] for p in pads) != list("1234567")
+                or any(str(p[2]) != "thru_hole" or field(p, "drill") != 1
+                       or items(p, "property") for p in pads)):
+            problems.append(f"Check {ref(part)} through-hole pads")
     legends = items(pcb, "gr_text")
     groups = {g[1] for g in items(pcb, "group")}
-    if not {"D0", "VUSB", "EIA Codes", "RTC", "G V D C"} <= groups:
-        problems.append("Check grouped front legends")
+    required = {"D0", "C D V G", "EIA", "RTC", "G V D C", "VIN=LOGIC 3-5V"}
+    if not required <= groups or groups & {"VUSB", "EIA Codes"}:
+        problems.append("Check grouped silkscreen legends")
     for name in ("D0", "VUSB"):
         layers = {field(t, "layer") for t in legends if t[1] == name}
         if layers != {"F.Fab", "B.SilkS"}:
@@ -192,7 +191,7 @@ def inspect_trim(board, fab, report, cli):
     for x in (1.28, 16.52):
         pins = [t for t in legends if field(t, "layer") == "B.SilkS"]
         names = [f"D{i}" for i in range(7)] if x == 1.28 else (
-            ["VUSB", "GND", "3V3", "D10", "D9", "D8", "D7"]
+            ["VUSB", "GND", "VIN", "D10", "D9", "D8", "D7"]
         )
         column = 3.25 if x == 1.28 else 15.26
         for i, label in enumerate(names):

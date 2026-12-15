@@ -1,12 +1,12 @@
 # M7OJC RV3032 RTC 0.1
 
-[ERC, DRC and schematic parity passed](verification/). Confirm the castellations and panel layout with PCBWay before production.
+[ERC, DRC and schematic parity passed](verification/). Confirm the panel layout with PCBWay before production.
 
 **[Download with RTC](manufacturing/packages/M7OJC_RV3032_RTC_0.1_With_RTC.zip)** · [Without RTC](manufacturing/packages/M7OJC_RV3032_RTC_0.1_No_RTC.zip)
 
 [KiCad project](design/) · [Reconstructed schematic](assembly/native/Schematic.pdf) · [Fabrication drawing](manufacturing/native/Fabrication.pdf) · [Assembly drawing](assembly/native/Top_With_RTC.pdf) · [Parts and EIA codes](assembly/#parts-per-board)
 
-17.8 × 25 mm. The 14 XIAO through-holes start 2.88 mm from the VUSB edge and 1.28 mm from each side. Each pin also has a castellated edge pad. The [21 mm option](manufacturing/) omits J4 and both mounting holes.
+17.8 × 25 mm. The 14 XIAO through-holes start 2.88 mm from the VUSB edge and 1.28 mm from each side. The [21 mm option](manufacturing/) omits J4 and both mounting holes.
 
 [Bare front](docs/renders/front.png) · [Fitted front](docs/renders/fitted.png) · [Rear](docs/renders/rear.png) · [With RTC](docs/renders/assembly.png) · [Without RTC](docs/renders/assembly-no-rtc.png) · [21 mm without J4](docs/renders/trimmed.png)
 
@@ -14,6 +14,7 @@
 
 ## [Configuration](assembly/#configuration)
 
+- VIN sets the logic voltage. Use 3.3 V with XIAO or Qwiic.
 - JP2 open for a battery. Bridge NO BAT only with W1 empty for a 10 kΩ pull-down.
 - JP4/JP5 select D4/D5 or D6/D7 for SDA/SCL. Cut the default links before switching.
 

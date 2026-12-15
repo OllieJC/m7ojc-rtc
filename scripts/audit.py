@@ -11,7 +11,7 @@ import sexpdata
 
 from trim import field, items, ref
 
-BASELINE = Path("verification/layout-8560170.json")
+BASELINE = Path("verification/layout-6470117.json")
 
 
 def plot_hash(path):
@@ -52,7 +52,7 @@ def compare(fab, asm):
 
 
 def compare_pins(board, xml, report):
-    """Compare every pin, including NCs and both holes on every XIAO pin."""
+    """Compare every pin, including the unused XIAO pins."""
     sch = {}
     for net in ET.parse(xml).iterfind("./nets/net"):
         for pin in net.findall("node"):

@@ -1,0 +1,22 @@
+{
+  "commit": "647011791f939619c740281d84455f50941132f4e1f750c8943e20f124d8b055",
+  "sha256": {
+    "No_RTC-F_Paste.gtp": "5f267da21a7be2e909bf043d94f8a1e7b679b9a2c7a68bfbdb127f006da42746",
+    "With_RTC-F_Paste.gtp": "c220f12a3c5f439e599a189f1a89b0d5eeea7d6096bd546d4b165a0bd278eac0",
+    "rv3032_xiao-B_Cu.gbl": "c414404c3f743f7936ce01895e1d97025964dffabf6fe22993c688fb018ed556",
+    "rv3032_xiao-B_Mask.gbs": "cae55f5f0f19ac8739f770233b87680ad32711a6c4e03009a9dd7a35185ff589",
+    "rv3032_xiao-B_Paste.gbp": "8305e1d3eea10ce43bcdd62eb0c8524222f5e4df8719b00dd96aedfd12f04e72",
+    "rv3032_xiao-B_Silkscreen.gbo": "0f8771a3654e5fc3f74c7a53bbaad15ffe411fa1b6a042c12266e9b3fe4ce4aa",
+    "rv3032_xiao-Edge_Cuts.gm1": "c8b0493c00738f219f8eec39d87f874432f76592e8ec2c3b61c9038849e932bd",
+    "rv3032_xiao-F_Cu.gtl": "5c25e59eb5681a58d938beab8659e6c155017b2db20532900a9ec226fc04eed1",
+    "rv3032_xiao-F_Mask.gts": "a19c26cc7a22eae4944e9beff7e0c538ccfbb4984d407738798f179ea70f4c59",
+    "rv3032_xiao-F_Paste.gtp": "c220f12a3c5f439e599a189f1a89b0d5eeea7d6096bd546d4b165a0bd278eac0",
+    "rv3032_xiao-F_Silkscreen.gto": "f69f287a70e8933dc36ed6d2c38e74f4ef167b2e53d1d9da456390bb32b89d3d",
+    "rv3032_xiao-NPTH.drl": "c09cb2376a536b835c33212c5b2086d643faa19fbba958b75947cbd76ecbf9ae",
+    "rv3032_xiao-PTH.drl": "bef975332e213c96f886037d839afca1776c096608bdb87381c49e16c5f684a6",
+    "BOM_No_RTC.csv": "6b07872649a3d205070ea5e2f222693ae70e58a1cd52ff3f58638d62733864e5",
+    "BOM_With_RTC.csv": "ffcb680b8c4d8af4ab33d8731ff94e4c37498f299a2cd0f0e4b2de66580d1beb",
+    "Centroid_No_RTC.csv": "32bfa0eb037188d14585d39f20e2b2748498977c7294b884462a54a65b88d099",
+    "Centroid_With_RTC.csv": "a7eb41f57431c7d59e4a18e1ed54861989a3fe5c8ae79bd1e69a2187e4fb74a4"
+  }
+}

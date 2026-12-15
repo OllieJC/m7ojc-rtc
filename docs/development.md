@@ -24,7 +24,7 @@ Setup uses the existing arm64 interpreter under `~/.local/share/uv/python/`. Els
 
 `make check` runs ERC, DRC and schematic parity. It compares KiCad XML pin nets with all numbered pads and checks part numbers and EIA values against the schematic and IPC-2581. ReportLab draws the assembly and drill sheets. It simulates both I²C selections with JP2 open and closed on the exported copper. The 21 mm simulation retains J4’s four contacts in a temporary footprint. It compares DRC, plated holes and retained copper against the full PCB.
 
-Keep the [layout hashes](../verification/layout-8560170.json) fixed for 0.1. The archived CompactLegends comparison remains in the report. Review geometry and purchasing changes before setting a new baseline with `scripts/audit.py` on independently reviewed files.
+Keep the [layout hashes](../verification/layout-6470117.json) fixed for 0.1. The archived CompactLegends comparison remains in the report. Review geometry and purchasing changes before setting a new baseline with `scripts/audit.py` on independently reviewed files.
 
 ## Recovery
 
@@ -33,6 +33,6 @@ Baseline `5b71e44` contains the board, review plots, drills, BOM, centroid and n
 The new schematic uses the 0.1 pad nets, footprint paths and [RTC pinout](https://www.microcrystal.com/fileadmin/Media/Products/RTC/App.Manual/RV-3032-C7_App-Manual.pdf#page=10). R6 and JP2 have new symbol links. Project settings start from the KiCad 10.0.9 template. The [symbol table](../design/sym-lib-table) loads the editable local library.
 
 - `make extract` writes 11 embedded footprints to a fresh `build/RTC_XIAO.pretty` with generic reference and value fields. The [local table](../design/fp-lib-table) uses `${KIPRJMOD}`.
-- Four matching STEP files come from KiCad 10.0.9. Their original headers and [library licence](../design/3dmodels/LICENSE.md) are retained. The two header variants add left or right castellations to the extracted footprint.
+- Four matching STEP files come from KiCad 10.0.9. Their original headers and [library licence](../design/3dmodels/LICENSE.md) are retained. Both headers share the same seven-pin through-hole footprint.
 - U1 uses a new nominal preview from the [package drawing](https://www.microcrystal.com/fileadmin/Media/Products/RTC/Datasheet/RV-3032-C7.pdf). Regenerate with `.venv/bin/python scripts/rtc_model.py`. Colours and markings are illustrative.
 - If recovered, compare the archive board to the [original](../project/design/) before importing matching sources. Keep the original structure. Reconcile R6, JP2, both headers and the alternate selectors.
