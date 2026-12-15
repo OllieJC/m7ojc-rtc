@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "date": "2026-12-14T23:56:07",
+    "date": "2026-12-15T09:55:40",
     "generator": "KiCad 10.0.9",
     "project": "rv3032_xiao",
     "board_name": "rv3032_xiao"
@@ -10,25 +10,25 @@
     "width": "17.8000 mm",
     "height": "25.0000 mm",
     "area": "440.044 mm²",
-    "front_component_density": "73.03",
-    "back_component_density": "28.94",
-    "front_copper_area": "283.193 mm²",
-    "back_copper_area": "289.805 mm²",
+    "front_component_density": "70.45",
+    "back_component_density": "20.47",
+    "front_copper_area": "250.732 mm²",
+    "back_copper_area": "255.933 mm²",
     "min_track_clearance": "0.2100 mm",
     "min_track_width": "0.2000 mm",
     "min_drill_diameter": "0.3000 mm",
     "board_thickness": "1.0000 mm",
-    "front_footprint_area": "321.381 mm²",
-    "back_footprint_area": "127.334 mm²",
-    "front_footprint_density": "73.03",
-    "back_footprint_density": "28.94"
+    "front_footprint_area": "310.00 mm²",
+    "back_footprint_area": "90.085 mm²",
+    "front_footprint_density": "70.45",
+    "back_footprint_density": "20.47"
   },
   "pads": {
-    "through_hole": 28,
+    "through_hole": 14,
     "smd": 54,
     "connector": 0,
     "npth": 2,
-    "castellated": 14,
+    "castellated": 0,
     "press_fit": 0
   },
   "vias": {
@@ -67,16 +67,6 @@
       "y_size": "0.3000 mm",
       "plated": true,
       "source": "Via",
-      "start_layer": "F.Cu",
-      "stop_layer": "B.Cu"
-    },
-    {
-      "count": 14,
-      "shape": "Round",
-      "x_size": "0.6500 mm",
-      "y_size": "0.6500 mm",
-      "plated": true,
-      "source": "Pad",
       "start_layer": "F.Cu",
       "stop_layer": "B.Cu"
     },

@@ -2,15 +2,15 @@
   "project": "M7OJC RV3032 RTC",
   "version": "0.1",
   "kicad": "10.0.9",
-  "board_sha256": "e1f762b61280b45eff1f2fdbbdf8f571f9e3597cedcf8e8280b4003bd6ac418c",
-  "schematic_sha256": "c10075b9a8bc9d04728eea87b46ace054e6c6be78c51a46221d8c8dacd3b37b3",
+  "board_sha256": "9a25f9e3bfe8353589aff51148574ea23f674d32c542724073e100769cecefc6",
+  "schematic_sha256": "9b29d4a4e4e1a75984053e9ca0e4f8a7a191683e3cbd6705022959328a76c60d",
   "project_sha256": "902a51895d39d34dd81a3f981ad8aecd8e86b275d77c1c6af47f629ef4ea0d96",
   "status": "Checks passed - supplier review pending",
   "electrical": {
     "erc": 0,
     "pin_check": {
       "schematic_pins": 64,
-      "numbered_pads": 78,
+      "numbered_pads": 64,
       "differences": []
     },
     "saved": {
@@ -26,15 +26,15 @@
   },
   "findings": [],
   "review_xor_mm2": {
-    "rv3032_xiao-B_Cu.gbl": 223.44920282,
-    "rv3032_xiao-B_Mask.gbs": 131.80825113,
+    "rv3032_xiao-B_Cu.gbl": 204.23603183,
+    "rv3032_xiao-B_Mask.gbs": 103.09719115,
     "rv3032_xiao-B_Paste.gbp": 0.0,
-    "rv3032_xiao-B_Silkscreen.gbo": 41.7416926,
+    "rv3032_xiao-B_Silkscreen.gbo": 43.79110952,
     "rv3032_xiao-Edge_Cuts.gm1": 0.66175859,
-    "rv3032_xiao-F_Cu.gtl": 239.27315329,
-    "rv3032_xiao-F_Mask.gts": 124.80528003,
+    "rv3032_xiao-F_Cu.gtl": 216.17384475,
+    "rv3032_xiao-F_Mask.gts": 96.09422006,
     "rv3032_xiao-F_Paste.gtp": 24.44844393,
-    "rv3032_xiao-F_Silkscreen.gto": 17.39353596
+    "rv3032_xiao-F_Silkscreen.gto": 16.72770266
   },
   "drills_match_review": {
     "PTH": false,
@@ -47,7 +47,6 @@
   "drills_mm": {
     "PTH": {
       "0.3": 22,
-      "0.65": 14,
       "1.0": 14
     },
     "NPTH": {
@@ -57,9 +56,8 @@
   "headers": {
     "full_hole_pad_to_edge_mm": 0.5254,
     "minimum_annular_ring_mm": 0.25,
-    "full_to_half_drill_gap_mm": 0.455,
-    "half_to_half_drill_gap_mm": 1.89,
-    "castellations": 14
+    "full_holes": 14,
+    "castellations": 0
   },
   "probes": {
     "TP3": {
@@ -118,11 +116,32 @@
     },
     "d2_to_jp1_mm": 0.6486,
     "label_to_header_mm": {
-      "D0": 0.21,
-      "VUSB": 0.21
+      "D0": 0.21
     },
-    "eia_key_to_mask_mm": 0.65,
+    "eia_key_to_mask_mm": 1.3841,
     "rtc_to_mask_mm": 1.4045,
+    "top_labels": {
+      "C": {
+        "pad": "J3.4",
+        "net": "/SCL",
+        "to_mask_mm": 0.65
+      },
+      "D": {
+        "pad": "J3.3",
+        "net": "/SDA",
+        "to_mask_mm": 0.65
+      },
+      "V": {
+        "pad": "J3.2",
+        "net": "/VIN",
+        "to_mask_mm": 0.65
+      },
+      "G": {
+        "pad": "J3.1",
+        "net": "/GND",
+        "to_mask_mm": 0.65
+      }
+    },
     "test_labels": {
       "G": {
         "pad": "TP5",
@@ -144,6 +163,10 @@
         "net": "/SCL",
         "to_mask_mm": 0.55
       }
+    },
+    "voltage_to_header_labels_mm": {
+      "D6": 1.7761,
+      "D7": 1.6261
     },
     "no_bat_to_mask_mm": 0.4071
   },
@@ -306,90 +329,6 @@
     ],
     "added_assignments": [
       [
-        "J1",
-        "1",
-        "thru_hole",
-        "unconnected-(J1-Pad1)"
-      ],
-      [
-        "J1",
-        "2",
-        "thru_hole",
-        "unconnected-(J1-Pad2)"
-      ],
-      [
-        "J1",
-        "3",
-        "thru_hole",
-        "/D2"
-      ],
-      [
-        "J1",
-        "4",
-        "thru_hole",
-        "unconnected-(J1-Pad4)"
-      ],
-      [
-        "J1",
-        "5",
-        "thru_hole",
-        "/D4"
-      ],
-      [
-        "J1",
-        "6",
-        "thru_hole",
-        "/D5"
-      ],
-      [
-        "J1",
-        "7",
-        "thru_hole",
-        "/D6"
-      ],
-      [
-        "J2",
-        "1",
-        "thru_hole",
-        "unconnected-(J2-Pad1)"
-      ],
-      [
-        "J2",
-        "2",
-        "thru_hole",
-        "/GND"
-      ],
-      [
-        "J2",
-        "3",
-        "thru_hole",
-        "/VIN"
-      ],
-      [
-        "J2",
-        "4",
-        "thru_hole",
-        "unconnected-(J2-Pad4)"
-      ],
-      [
-        "J2",
-        "5",
-        "thru_hole",
-        "unconnected-(J2-Pad5)"
-      ],
-      [
-        "J2",
-        "6",
-        "thru_hole",
-        "unconnected-(J2-Pad6)"
-      ],
-      [
-        "J2",
-        "7",
-        "thru_hole",
-        "/D7"
-      ],
-      [
         "JP2",
         "1",
         "smd",
@@ -461,7 +400,7 @@
     }
   },
   "layout_comparison": {
-    "commit": "8560170a8c7c7facd6078e4875414400d927fc19d36de1b0ae13abd69d9646b5",
+    "commit": "647011791f939619c740281d84455f50941132f4e1f750c8943e20f124d8b055",
     "files_checked": 17,
     "changed": []
   },
