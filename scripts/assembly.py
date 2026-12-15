@@ -1,4 +1,4 @@
-"""Two assembly options for purchasing and placement from native KiCad IPC-2581 and POS."""
+"""Assembly options for purchasing and placement from native KiCad IPC-2581 and POS."""
 
 import csv
 import re
@@ -6,13 +6,25 @@ import shutil
 import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
+from typing import NamedTuple
 
 from gerbonara import GerberFile
 from drawing import drawing
 from plots import MM, artwork, geometry
 from shapely import union_all
 
-REVIEW = Path("assembly")
+
+class Variant(NamedTuple):
+    name: str
+    rtc: bool
+    marked: bool
+
+
+VARIANTS = (
+    Variant("With_RTC", True, False),
+    Variant("With_RTC_WWW", True, True),
+    Variant("No_RTC", False, True),
+)
 
 
 def read(path):
@@ -72,99 +84,67 @@ def assemble(xml, pos, paste, out, schematic_bom):
         "R3": "10k", "R4": "330R", "R5": "10k", "R6": "10k",
     }.items():
         require(name in parts and parts[name][0] == expected, f"Check RTC circuit value for {name}")
-    original = read(REVIEW / "Centroid_No_RTC.csv")
-    approved = {r["Ref"]: (r["Val"], r["Package"]) for r in original}
-    require(len(approved) == len(original) == 9, "Check archived centroid")
-    approved["R6"] = approved["R3"]
-    require(set(parts) == set(approved) | {"J1", "J2", "U1"}, "Review IPC population")
-    require(parts["U1"] == ("RV-3032-C7", "RV3032_C7", "RV-3032-C7 TA QC"),
-            "Review U1 ordering code and package")
-    positions = read(pos)
-    require(
-        Counter(r["Ref"] for r in positions) == Counter([*approved, "U1"]), "Review SMT population"
-    )
-    fitted = [r for r in positions if r["Ref"] != "U1"]
-    u1 = next(r for r in positions if r["Ref"] == "U1")
-    require(tuple(float(u1[k]) for k in ("PosX", "PosY", "Rot")) == (8.9, -12, 0),
-            "Check U1 centroid and rotation")
-    for row in positions:
-        ref = row["Ref"]
-        old = approved[ref] if ref != "U1" else parts["U1"][:2]
-        require(
-            row["Side"] == "top"
-            and parts[ref][:2] == (row["Val"], row["Package"]) == old,
-            f"Review part selection for {ref}",
-        )
-    bom = []
-    for line in read(REVIEW / "BOM_No_RTC.csv"):
-        refs = line["Designator"].split(",")
-        if refs == ["R3", "R5"]:
-            require(line["Manufacturer_Part_Number"] == "RC0603FR-0710KL", "Review 10k MPN")
-            refs.append("R6")
-        require(
-            set(refs) <= approved.keys() and len({parts[r] for r in refs}) == 1,
-            f"Review BOM group {refs}",
-        )
-        value, package, mpn = parts[refs[0]]
-        require(not mpn or mpn == line["Manufacturer_Part_Number"], f"MPN mismatch {refs}")
-        bom.append(
-            {**line, "Designator": ",".join(refs), "Quantity_per_board": str(len(refs)),
-             "Value": value, "Footprint": package}
-        )
-    require(
-        Counter(ref for line in bom for ref in line["Designator"].split(","))
-        == Counter(approved.keys()),
-        "BOM and positions differ",
-    )
-    rtc = {
-        "Item": str(len(bom) + 1), "Designator": "U1", "Quantity_per_board": "1",
-        "Manufacturer": "Micro Crystal AG", "Manufacturer_Part_Number": parts["U1"][2],
-        "Description": "I2C real-time clock with integrated crystal",
-        "Package": "C7 ceramic 3.2 x 1.5 mm", "Mounting": "SMD", "Side": "Top",
-        "Value": parts["U1"][0], "Footprint": parts["U1"][1],
-    }
     symbols = read(schematic_bom)
     by_ref = {line["Reference"]: line for line in symbols}
     require(len(symbols) == len(parts) and set(by_ref) == set(parts), "Schematic BOM population")
-    require({r for r, v in by_ref.items() if v["Assembly"] == "Omit"} == {"J1", "J2"},
-            "Review header population")
+    omit = {r for r, v in by_ref.items() if v["Assembly"] == "Omit"}
+    require(omit == {"J1", "J2"}, "Review header population")
+    placed = set(parts) - omit
+    require(placed == {"J3", "J4", "C1", "C2", "R1", "R2", "R3", "R4", "R5", "R6", "U1"},
+            "Review IPC population")
+    require(parts["U1"] == ("RV-3032-C7", "RV3032_C7", "RV-3032-C7 TA QC"),
+            "Review U1 ordering code and package")
+    positions = read(pos)
+    require(Counter(r["Ref"] for r in positions) == Counter(placed), "Review SMT population")
     codes = {"100nF": "104", "4k7": "472", "10k": "103", "330R": "331"}
-    for line in [*bom, rtc]:
-        line["EIA"] = codes.get(line["Value"], "")
-        for ref in line["Designator"].split(","):
-            sym = by_ref[ref]
-            require((sym["Value"], sym["Footprint"], sym["MPN"], sym["EIA"]) ==
-                    (line["Value"], "RTC_XIAO:" + line["Footprint"],
-                     line["Manufacturer_Part_Number"], line["EIA"]),
-                    f"Review schematic and purchasing fields for {ref}")
-            require(parts[ref][2] == sym["MPN"], f"Review PCB MPN for {ref}")
-    stencil(paste, out / "No_RTC-F_Paste.gtp", set(approved))
-    shutil.copyfile(paste, out / "With_RTC-F_Paste.gtp")
+    for row in positions:
+        ref = row["Ref"]
+        value, package, mpn = parts[ref]
+        sym = by_ref[ref]
+        require(row["Side"] == "top" and (value, package) == (row["Val"], row["Package"]),
+                f"Review part selection for {ref}")
+        require((sym["Value"], sym["Footprint"], sym["MPN"], sym["EIA"]) ==
+                (value, "RTC_XIAO:" + package, mpn, codes.get(value, "")),
+                f"Review schematic and purchasing fields for {ref}")
+        if ref == "U1":
+            require(tuple(float(row[k]) for k in ("PosX", "PosY", "Rot")) == (8.9, -12, 0),
+                    "Check U1 centroid and rotation")
+
+    # Source refs and quantities from the design. The catalogue supplies purchasing details.
+    catalogue = read(Path("assembly/parts.csv"))
+    numbers = [line["Manufacturer_Part_Number"] for line in catalogue]
+    require(len(set(numbers)) == len(numbers) and set(numbers) == {parts[r][2] for r in placed},
+            "Check catalogue against placed MPNs")
+    stencil(paste, out / "No_RTC-F_Paste.gtp", placed - {"U1"})
     variants = {}
-    for variant, rows, lines in [
-        ("With_RTC", positions, [*bom, rtc]), ("No_RTC", fitted, bom)
-    ]:
+    for option in VARIANTS:
+        variant = option.name
+        rows = [row for row in positions if option.rtc or row["Ref"] != "U1"]
+        fitted = {r["Ref"] for r in rows}
+        lines = []
+        for part in catalogue:
+            refs = sorted(r for r in fitted if parts[r][2] == part["Manufacturer_Part_Number"])
+            if not refs:
+                continue
+            require(len({parts[r] for r in refs}) == 1, f"Inconsistent BOM group {refs}")
+            value, package, _ = parts[refs[0]]
+            lines.append({
+                "Item": str(len(lines) + 1), "Designator": ",".join(refs),
+                "Quantity_per_board": str(len(refs)), **part, "Mounting": "SMD", "Side": "Top",
+                "Value": value, "Footprint": package, "EIA": by_ref[refs[0]]["EIA"],
+            })
         file = out / f"{variant}-F_Paste.gtp"
-        placed = {r["Ref"] for r in rows}
+        if option.rtc:
+            shutil.copyfile(paste, file)
         counts = Counter(o.attrs[".C"][0] for o in GerberFile.open(file).objects)
-        require(set(counts) == placed and counts["U1"] == (8 if "U1" in placed else 0),
-                f"Check {variant} stencil")
-        require(Counter(ref for r in lines for ref in r["Designator"].split(",")) ==
-                Counter(placed), f"Check {variant} purchasing")
+        require(counts == Counter({r: 8 if r == "U1" else 6 if r in ("J3", "J4") else 2
+                                   for r in fitted}), f"Check {variant} stencil")
+        require(Counter(ref for line in lines for ref in line["Designator"].split(",")) ==
+                Counter(fitted), f"Check {variant} purchasing")
         write(out / f"BOM_{variant}.csv", lines)
         write(out / f"Centroid_{variant}.csv", rows)
-        drawing(paste.parent, positions, lines, out / f"Top_{variant}")
+        drawing(paste.parent, positions, lines, out / f"Top_{variant}", option)
         variants[variant] = {"top_placements": len(rows), "purchasing_lines": len(lines),
-                             "stencil_flashes": counts.total()}
+                             "stencil_flashes": counts.total(), "rear_order_mark": option.marked}
 
-    return {
-        "bom_matches_review": [
-            {k: row[k] for k in row if k not in ("Value", "Footprint", "EIA")} for row in bom
-        ]
-        == read(REVIEW / "BOM_No_RTC.csv"),
-        "centroid_matches_review": {r["Ref"]: r for r in fitted} == {
-            r["Ref"]: r for r in original
-        },
-        "rtc_mpn": parts["U1"][2],
-        **variants,
-    }
+    return {"rtc_mpn": parts["U1"][2], **variants}

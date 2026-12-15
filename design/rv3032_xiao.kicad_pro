@@ -33,5 +33,7 @@
       "Root"
     ]
   ],
-  "text_variables": {}
+  "text_variables": {
+    "ORDER_MARK": ""
+  }
 }

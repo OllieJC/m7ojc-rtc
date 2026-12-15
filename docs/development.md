@@ -24,15 +24,14 @@ Setup uses the existing arm64 interpreter under `~/.local/share/uv/python/`. Els
 
 `make check` runs ERC, DRC and schematic parity. It compares KiCad XML pin nets with all numbered pads and checks part numbers and EIA values against the schematic and IPC-2581. ReportLab draws the assembly and drill sheets. It simulates both I²C selections with JP2 open and closed on the exported copper. The 21 mm simulation retains J4’s four contacts in a temporary footprint. It compares DRC, plated holes and retained copper against the full PCB.
 
-Keep the [layout hashes](../verification/layout-6470117.json) fixed for 0.1. The archived CompactLegends comparison remains in the report. Review geometry and purchasing changes before setting a new baseline with `scripts/audit.py` on independently reviewed files.
+## Variants
 
-## Recovery
+Leave `ORDER_MARK` empty in KiCad for `With_RTC`. The exporter sets `ORDER_MARK=WayWayWay` for the rear silkscreen of `With_RTC_WWW` and `No_RTC`. Only `No_RTC` omits U1 from the BOM, centroid and stencil. Compare [plain](renders/rear.png) and [marked](renders/rear-www.png) views.
 
-Baseline `5b71e44` contains the board, review plots, drills, BOM, centroid and notes. No full `RV3032_XIAO_v0_1_CompactLegends.zip` or restoration script was found. The original schematic, settings, libraries, custom U1 model and firmware remain unavailable.
+[Purchasing details](../assembly/parts.csv) are keyed by manufacturer part number. Keep the [layout hashes](../verification/layout-6470117.json) fixed for 0.1. The checks compare the marked artwork with that reference and verify the plain layer separately. Review geometry and purchasing changes before updating the reference.
 
-The new schematic uses the 0.1 pad nets, footprint paths and [RTC pinout](https://www.microcrystal.com/fileadmin/Media/Products/RTC/App.Manual/RV-3032-C7_App-Manual.pdf#page=10). R6 and JP2 have new symbol links. Project settings start from the KiCad 10.0.9 template. The [symbol table](../design/sym-lib-table) loads the editable local library.
+## Local libraries
 
-- `make extract` writes 11 embedded footprints to a fresh `build/RTC_XIAO.pretty` with generic reference and value fields. The [local table](../design/fp-lib-table) uses `${KIPRJMOD}`.
-- Four matching STEP files come from KiCad 10.0.9. Their original headers and [library licence](../design/3dmodels/LICENSE.md) are retained. Both headers share the same seven-pin through-hole footprint.
-- U1 uses a new nominal preview from the [package drawing](https://www.microcrystal.com/fileadmin/Media/Products/RTC/Datasheet/RV-3032-C7.pdf). Regenerate with `.venv/bin/python scripts/rtc_model.py`. Colours and markings are illustrative.
-- If recovered, compare the archive board to the [original](../project/design/) before importing matching sources. Keep the original structure. Reconcile R6, JP2, both headers and the alternate selectors.
+- [Symbols](../design/sym-lib-table) and [footprints](../design/fp-lib-table) use `${KIPRJMOD}`. `make extract` copies the 11 embedded footprints into a fresh `build/RTC_XIAO.pretty`.
+- Four STEP models come from KiCad 10.0.9. Keep their headers and [licence](../design/3dmodels/LICENSE.md).
+- U1 uses a nominal model based on the [package drawing](https://www.microcrystal.com/fileadmin/Media/Products/RTC/Datasheet/RV-3032-C7.pdf). Regenerate with `.venv/bin/python scripts/rtc_model.py`. Colours and markings are illustrative.

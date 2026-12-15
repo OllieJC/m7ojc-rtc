@@ -3,7 +3,6 @@
 import warnings
 from collections import Counter
 from itertools import groupby, pairwise
-from pathlib import Path
 
 from gerbonara import ExcellonFile, GerberFile
 from gerbonara import graphic_primitives as gp
@@ -372,27 +371,36 @@ def check_rtc(data, pads, holes, errors):
     }
 
 
-def inspect_plots(native, refill):
-    from zipfile import ZipFile
+def check_order_mark(plain, marked, errors):
+    """Require identical plotted primitives except for the third rear text line."""
+    window = box(5.8, -24.8, 12, -23.4)
+    regular = GerberFile.open(plain).objects
+    other, label = [], []
+    for obj in GerberFile.open(marked).objects:
+        (x0, y0), (x1, y1) = obj.bounding_box(MM)
+        (label if window.covers(box(x0, y0, x1, y1)) else other).append(obj)
+    if len(label) != 69 or artwork(plain).intersects(window):
+        errors.append("Check rear order mark and blank variant")
+    # Compare individual strokes to avoid polygon rounding from merging layers.
+    def strokes(objects):
+        return [p for obj in objects for p in obj.to_primitives(MM)]
 
+    identical = strokes(regular) == strokes(other)
+    if not identical:
+        errors.append("Rear silkscreens differ outside the order mark")
+    return {"mark_strokes": len(label), "mark_mm2": round(compose(label).area, 6),
+            "identical_elsewhere": identical}
+
+
+def inspect_plots(native, refill, marked):
     from shapely import get_parts
 
     errors = []
-    with ZipFile("RV3032_CompactLegends_Gerbers.zip") as archive:
-        if len(archive.namelist()) != 11:
-            raise ValueError("Expected nine review layers and two drill files")
-        for name in archive.namelist():
-            p = Path("gerbers") / name
-            if archive.read(name) != p.read_bytes():
-                raise ValueError(f"Review archive mismatch for {p}")
     data = {}
-    differences = {}
-    for old in sorted(Path("gerbers").glob("*.g*")):
-        plot = native / old.name
-        geometry_now = artwork(plot)
-        data[plot.suffix] = geometry_now, plot
-        delta = geometry_now.symmetric_difference(artwork(old))
-        differences[plot.name] = round(delta.area, 8)
+    for ext in (".gtl", ".gbl", ".gts", ".gbs", ".gtp", ".gbp", ".gto", ".gbo", ".gm1"):
+        [plot] = native.glob("*" + ext)
+        data[ext] = artwork(plot), plot
+    order_mark = check_order_mark(data[".gbo"][1], marked, errors)
     redrawn = {}
     for ext in (".gtl", ".gbl"):
         area, plot = data[ext]
@@ -402,12 +410,10 @@ def inspect_plots(native, refill):
         errors.append("Zone refill changes copper")
 
     hits = {}
-    archived_drills = {}
     counts = {}
     for kind in ["PTH", "NPTH"]:
         [path] = native.glob(f"*-{kind}.drl")
         hits[kind] = drills(path)
-        archived_drills[kind] = hits[kind] == drills(Path("gerbers") / path.name)
         counts[kind] = dict(Counter(str(d) for x, y, d in hits[kind].elements()))
     if counts != {"PTH": {"0.3": 22, "1.0": 14}, "NPTH": {"2.2": 2}}:
         errors.append("Unexpected drill schedule")
@@ -511,8 +517,7 @@ def inspect_plots(native, refill):
     if not data[".gbp"][0].is_empty:
         errors.append("Unexpected rear paste")
     return {
-        "review_xor_mm2": differences,
-        "drills_match_review": archived_drills,
+        "rear_silkscreen": order_mark,
         "refill_xor_mm2": redrawn,
         "drills_mm": counts,
         "headers": headers,

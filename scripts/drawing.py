@@ -52,14 +52,15 @@ def sheet():
     return page, text, rect, rule, dot
 
 
-def drawing(fab, positions, lines, target):
+def drawing(fab, positions, lines, target, option):
     codes = {ref: row["EIA"] for row in lines for ref in row["Designator"].split(",")}
     fitted = "U1" in codes
     page, text, rect, rule, dot = sheet()
     text(34, 556, "M7OJC RV3032 RTC", 22, INK, True)
     text(34, 536, "0.1    /    TOP ASSEMBLY    /    17.8 x 25 mm", 10, TEAL, True)
-    text(807, 555, "Fit U1" if fitted else "Omit U1", 19, TEAL, True, "end")
-    text(807, 536, f"{len(codes)} placements per board  /  Top side only", 10, MUTED, False, "end")
+    text(807, 555, option.name, 19, TEAL, True, "end")
+    mark = "WayWayWay on rear" if option.marked else "No rear order mark"
+    text(807, 536, f"{len(codes)} placements  /  Top side only  /  {mark}", 10, MUTED, False, "end")
     rule(34, 520, 807, TEAL)
 
     # Use the plotted openings, actual drill centres and unmirrored XY positions.
@@ -148,7 +149,7 @@ def drawing(fab, positions, lines, target):
         y = 201 - i * 23
         text(368, y, key, 10, TEAL, True)
         text(436, y, value, 10.1, INK, limit=370)
-    title = "Top assembly - " + ("with RTC" if fitted else "without RTC")
+    title = "Top assembly - " + option.name
     pdf(page, target.with_suffix(".pdf"), title)
     svg = renderSVG.drawToString(page)
     svg = svg.replace("<title>...</title>", f"<title>{title}</title>")

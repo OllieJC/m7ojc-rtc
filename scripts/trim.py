@@ -4,7 +4,6 @@ import json
 import shutil
 from collections import Counter
 from math import dist
-from pathlib import Path
 
 import sexpdata
 from gerbonara import GerberFile
@@ -138,18 +137,20 @@ def findings(drc):
 def inspect_trim(board, fab, report, cli):
     problems = []
     pcb = sexpdata.loads(board.read_text())
-    original = sexpdata.loads((Path("project/design") / board.name).read_text())
-    baseline = assignments(original)
+    # Check numbered pads against the native schematic and include mechanical pads.
+    nets = json.loads((report / "pin-nets.json").read_text())
+    expected = Counter()
+    for key, net in nets.items():
+        name, number = key.split(".")
+        kind = "thru_hole" if name in ("J1", "J2") else "smd"
+        expected[name, number, kind, net] += 1
+    for name in ("J3", "J4"):
+        expected[name, "", "smd", ""] = 2
+    for name in ("H1", "H2"):
+        expected[name, "", "np_thru_hole", ""] = 1
     actual = assignments(pcb)
-    expected = baseline.copy()
-    for name, old, new in [("JP4", "/D7", "/D6"), ("JP5", "/D6", "/D7")]:
-        expected[name, "1", "smd", old] -= 1
-        expected[name, "1", "smd", new] += 1
-    for name, nets in [("JP2", ("/GND", "/NO_BAT")), ("R6", ("/VBAT", "/NO_BAT"))]:
-        for i, net in enumerate(nets, 1):
-            expected[name, str(i), "smd", net] += 1
     if actual != expected:
-        problems.append("Unexpected pad changes against the recovered PCB")
+        problems.append("Check pad types, nets, mounting holes and connector anchors")
     for part in items(pcb, "footprint"):
         if ref(part) not in ("J1", "J2"):
             continue
@@ -173,7 +174,7 @@ def inspect_trim(board, fab, report, cli):
         if not any(t[1] == label and field(t, "layer") == "B.SilkS"
                    and items(t, "at")[0][1:] == [x, y, 0] for t in legends):
             problems.append(f"Check {label} jumper legend")
-    title = ["RV-3032 RTC", "M7OJC v0.1", "WayWayWay"]
+    title = ["RV-3032 RTC", "M7OJC v0.1", "${ORDER_MARK}"]
     lines = [t for t in legends if field(t, "layer") == "B.SilkS" and t[1] in title]
     lines.sort(key=lambda t: items(t, "at")[0][2])
     if (
@@ -229,10 +230,9 @@ def inspect_trim(board, fab, report, cli):
     result = {
         "cut_from_vusb_mm": CUT,
         "omitted": ["H1", "H2", "J4 socket and anchor pads"],
-        "pad_assignments_match_original": actual == baseline,
-        "pad_assignments_match_revision": actual == expected,
-        "removed_assignments": sorted((baseline - actual).elements()),
-        "added_assignments": sorted((actual - baseline).elements()),
+        "pad_assignments_match": actual == expected,
+        "missing_pads": sorted((expected - actual).elements()),
+        "unexpected_pads": sorted((actual - expected).elements()),
         "straight_exits_mm": runs,
     }
     for mode, flags in (("saved", []), ("refill", ["--refill-zones"])):

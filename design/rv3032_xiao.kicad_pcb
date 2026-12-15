@@ -7345,7 +7345,7 @@
 			(justify mirror)
 		)
 	)
-	(gr_text "WayWayWay"
+	(gr_text "${ORDER_MARK}"
 		(at 8.9 23.99 0)
 		(layer "B.SilkS")
 		(uuid "57f01bbc-06a2-5014-bfc1-b8dd9a429468")

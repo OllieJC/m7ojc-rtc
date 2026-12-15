@@ -23,7 +23,7 @@ def plot_hash(path):
 
 
 def table_hash(path):
-    # The previous purchasing file has no EIA column. Check that field separately.
+    # Check EIA directly against the schematic and keep the reference CSV schema.
     with path.open(newline="") as source:
         rows = csv.DictReader(source)
         out = io.StringIO()
@@ -42,10 +42,16 @@ def hashes(fab, asm):
     }
 
 
-def compare(fab, asm):
+def compare(fab, asm, marked):
     reference = json.loads(BASELINE.read_text())
     current = hashes(fab, asm)
+    # The approved v0.1 reference is the marked board. The plain rear layer
+    # is verified stroke by stroke in check_order_mark().
     previous = reference["sha256"]
+    current[marked.name] = plot_hash(marked)
+    for name, digest in list(previous.items()):
+        if "With_RTC" in name:
+            previous[name.replace("With_RTC", "With_RTC_WWW")] = digest
     changes = sorted(k for k in current.keys() | previous.keys()
                      if current.get(k) != previous.get(k))
     return {"commit": reference["commit"], "files_checked": len(current), "changed": changes}

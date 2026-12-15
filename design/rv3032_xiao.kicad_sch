@@ -289,7 +289,7 @@
   (text "EIA" (exclude_from_sim no) (at 16.51 185.42 0) (effects (font (size 1.42 1.42) (bold yes)) (justify left)) (uuid "019e5770-861d-5eea-96e2-7f22e69341dc"))
   (text "104 = 100 nF     472 = 4.7 kΩ     103 = 10 kΩ     331 = 330 Ω" (exclude_from_sim no) (at 43.18 185.42 0) (effects (font (size 1.42 1.42)) (justify left)) (uuid "42f1baef-8175-58c6-bf84-0f53c8fa5634"))
   (text "Assembly" (exclude_from_sim no) (at 16.51 191.77 0) (effects (font (size 1.42 1.42) (bold yes)) (justify left)) (uuid "b8658954-4844-588d-9a67-6692a810b98e"))
-  (text "Fit U1 only for With_RTC. Leave J1, J2 and W1 bare." (exclude_from_sim no) (at 43.18 191.77 0) (effects (font (size 1.42 1.42)) (justify left)) (uuid "679a7050-9008-5514-859e-ce549e0ff254"))
+  (text "Fit U1 unless No_RTC. Leave J1, J2 and W1 bare." (exclude_from_sim no) (at 43.18 191.77 0) (effects (font (size 1.42 1.42)) (justify left)) (uuid "679a7050-9008-5514-859e-ce549e0ff254"))
   (wire (pts (xy 48.26 45.72) (xy 33.02 45.72)) (stroke (width 0) (type default)) (uuid "2f5d5d53-9e91-5af4-a18c-401da786b167"))
   (wire (pts (xy 19.05 62.23) (xy 19.05 53.34)) (stroke (width 0) (type default)) (uuid "a55763b8-eb5f-5bcb-a2fc-ab32cb1f1e48"))
   (wire (pts (xy 19.05 53.34) (xy 48.26 53.34)) (stroke (width 0) (type default)) (uuid "7eed0304-5c36-5747-8c65-73166bffe77c"))

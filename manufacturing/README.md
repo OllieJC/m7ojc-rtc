@@ -1,6 +1,6 @@
 # M7OJC RV3032 RTC 0.1 - fabrication review
 
-[Fabrication drawing](native/Fabrication.pdf) · [Fit U1](packages/M7OJC_RV3032_RTC_0.1_With_RTC.zip) · [Omit U1](packages/M7OJC_RV3032_RTC_0.1_No_RTC.zip)
+[Fabrication drawing](native/Fabrication.pdf) · [With_RTC](packages/M7OJC_RV3032_RTC_0.1_With_RTC.zip) · [With_RTC_WWW](packages/M7OJC_RV3032_RTC_0.1_With_RTC_WWW.zip) · [No_RTC](packages/M7OJC_RV3032_RTC_0.1_No_RTC.zip)
 
 Unpack one option. Upload its Gerber ZIP, BOM and centroid. Supply the three PDFs with the order. Request a manufacturability review before production.
 
@@ -15,8 +15,8 @@ Unpack one option. Upload its Gerber ZIP, BOM and centroid. Supply the three PDF
 
 ## Optional 21 mm board
 
-Both packages specify 25 mm without scoring. A shorter build requires a separate BOM, centroid and stencil omitting J4. Cut the bare board 21 mm from the VUSB edge. Keep the kerf on the mounting side. This removes both M2 holes and the J4 anchors. The four J4 contact pads remain, with 0.50 mm nominal copper clearance. Verify cutting tolerance and fit on a sample.
+All three packages specify 25 mm without scoring. A shorter build requires a separate BOM, centroid and stencil omitting J4. Cut the bare board 21 mm from the VUSB edge. Keep the kerf on the mounting side. This removes both M2 holes and the J4 anchors. The four J4 contact pads remain, with 0.50 mm nominal copper clearance. Verify cutting tolerance and fit on a sample.
 
 ## Plots
 
-Native plots use the saved pours. The job file includes the outline stroke and omits the specified finish. Use the profile centreline and these notes. The standalone review plots include U1. Each complete package contains only the selected stencil.
+Native plots use the saved pours. The job file includes the outline stroke and omits the specified finish. Use the profile centreline and these notes. The loose plots match `With_RTC`. Only `With_RTC_WWW` and `No_RTC` carry WayWayWay on the rear. Use the stencil in the selected package. `No_RTC` omits U1 paste.

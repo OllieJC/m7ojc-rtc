@@ -7,8 +7,8 @@ import wx
 app = wx.App(False)
 import pcbnew
 
-original = Path("project/design/rv3032_xiao.kicad_pcb").resolve()
-board = pcbnew.LoadBoard(str(original))
+source = Path("design/rv3032_xiao.kicad_pcb").resolve()
+board = pcbnew.LoadBoard(str(source))
 library = Path("build/RTC_XIAO.pretty").resolve()
 library.mkdir(parents=True, exist_ok=False)
 io = pcbnew.PCB_IO_KICAD_SEXPR()

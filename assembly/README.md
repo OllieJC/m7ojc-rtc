@@ -1,13 +1,12 @@
 # M7OJC RV3032 RTC 0.1 - assembly review
 
-Select one 25 mm package. Both use top-side assembly.
+Select one 25 mm package. All parts fit on top. [Schematic](native/Schematic.pdf)
 
-[Fit U1](../manufacturing/packages/M7OJC_RV3032_RTC_0.1_With_RTC.zip) · [Omit U1](../manufacturing/packages/M7OJC_RV3032_RTC_0.1_No_RTC.zip) · [Schematic](native/Schematic.pdf)
-
-| Package | Placements | BOM lines | Paste apertures |
-| --- | ---: | ---: | ---: |
-| [With_RTC](native/Top_With_RTC.pdf) | 11 | 6 | 36 |
-| [No_RTC](native/Top_No_RTC.pdf) | 10 | 5 | 28 |
+| Package | WayWayWay | Placements | BOM lines | Paste apertures | Drawing |
+| --- | --- | ---: | ---: | ---: | --- |
+| [With_RTC](../manufacturing/packages/M7OJC_RV3032_RTC_0.1_With_RTC.zip) | No | 11 | 6 | 36 | [PDF](native/Top_With_RTC.pdf) |
+| [With_RTC_WWW](../manufacturing/packages/M7OJC_RV3032_RTC_0.1_With_RTC_WWW.zip) | Yes | 11 | 6 | 36 | [PDF](native/Top_With_RTC_WWW.pdf) |
+| [No_RTC](../manufacturing/packages/M7OJC_RV3032_RTC_0.1_No_RTC.zip) | Yes | 10 | 5 | 28 | [PDF](native/Top_No_RTC.pdf) |
 
 ## Parts per board
 

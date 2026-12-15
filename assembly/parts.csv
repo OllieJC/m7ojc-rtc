@@ -1,0 +1,7 @@
+Manufacturer,Manufacturer_Part_Number,Description,Package
+JST,SM04B-SRSS-TB(LF)(SN),Horizontal 4-way JST SH socket; 1.00 mm pitch,JST SH; 4 contacts; 1.00 mm pitch; horizontal SMD
+KEMET,C0603C104K4RACTU,100 nF; +/-10%; 16 VDC; X7R; MLCC,EIA 0603 / metric 1608
+YAGEO,RC0603FR-074K7L,4.7 kohm; +/-1%; 0.1 W at 70 C,EIA 0603 / metric 1608
+YAGEO,RC0603FR-0710KL,10 kohm; +/-1%; 0.1 W at 70 C,EIA 0603 / metric 1608
+YAGEO,RC0603FR-07330RL,330 ohm; +/-1%; 0.1 W at 70 C,EIA 0603 / metric 1608
+Micro Crystal AG,RV-3032-C7 TA QC,I2C real-time clock with integrated crystal,C7 ceramic 3.2 x 1.5 mm

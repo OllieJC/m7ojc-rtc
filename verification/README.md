@@ -8,9 +8,9 @@ Power flags assume external 3.3 V and ground, plus a cell through R4 or the JP2 
 
 | Board | Edge errors | Unconnected |
 | --- | ---: | ---: |
-| [Recovered](drc-original.json) | 23 | 0 |
-| [Revised, saved fills](drc-saved.json) | 0 | 0 |
-| [Revised, refilled](drc-refill.json) | 0 | 0 |
+| [Plain, saved fills](drc-saved.json) | 0 | 0 |
+| [Plain, refilled](drc-refill.json) | 0 | 0 |
+| [WayWayWay, saved fills](drc-www.json) | 0 | 0 |
 | [Simulated trim, saved and refilled](checks.json) | 0 | 0 |
 
 J1 and J2 match the [Seeed XIAO through-hole grid](https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_Series-20240814.pretty.zip). Seven pins per row, 2.54 mm pitch, 15.24 mm between rows. Centred on 17.8 × 21 mm, the first pair sits 2.88 mm from the VUSB edge and 1.28 mm from each side.
@@ -21,7 +21,7 @@ Both rows use 1.50 × 1.80 mm pads with 1.00 mm plated holes. The minimum annula
 
 - [Full board](stats.json) 17.8 × 25 mm. J3 and J4 anchors have 0.50 mm edge clearance. The M2 holes share the centres of the 2.4 mm corner arcs.
 - The 21 mm simulation omits J4, its anchors and both holes. Plated drills and retained copper match the full board. Clearance to the new edge is 0.50 mm front and 0.85 mm rear. Physical fit and cutting tolerances remain untested.
-- The only pad changes are R6, JP2 and the D6/D7 swap on JP4/JP5. TP3 (VBAT) is 0.325 mm left and 1.1875 mm below U1 pin 1. TP1 (CLKOUT) is 2.20 mm above pin 7. Distances are centre to centre.
+- TP3 (VBAT) is 0.325 mm left and 1.1875 mm below U1 pin 1. TP1 (CLKOUT) is 2.20 mm above pin 7. Distances are centre to centre.
 - The battery labels clear the header labels by 1.375 mm on each side. SDA and SCL clear the selector openings by 0.267 and 0.284 mm. Each EIA code sits 0.275 mm from its mask opening.
 - D0 marks the top left on the front. The rear VIN label marks J2.3. VIN=LOGIC 3-5V clears D6 by 1.776 mm and D7 by 1.626 mm. The nearest via drill clears the voltage text by 0.278 mm.
 - The Qwiic test row is 16.35 mm from the VUSB edge. Straight runs from the inner pad edges measure 2.05 mm at J3 and 2.60 mm at J4. No tracks or vias pass behind the contact rows.
@@ -40,10 +40,8 @@ Both rows use 1.50 × 1.80 mm pads with 1.00 mm plated holes. The minimum annula
 
 ## Review files
 
-[Comparison](checks.json) against [layout 6470117](layout-6470117.json) matches all nine layers, both drills, both stencils and both BOM/centroid pairs. Export timestamps and the new EIA column are excluded from the hashes. The EIA codes are checked separately against component values.
+[Checks](checks.json) match the marked Gerbers, drills, stencils, BOMs and centroids against [layout 6470117](layout-6470117.json). Timestamps are ignored. EIA codes are checked separately. Both copper pours reproduce exactly after refill.
 
-Compared with d0894ab, the through-hole grid, outline, paste, BOM and centroid are unchanged. The edge pads and their 14 drills are gone. Only the SCL via near D7 and its connecting tracks moved.
+`With_RTC` omits the 69 WayWayWay strokes on the rear. Its other layers and placements match `With_RTC_WWW`. Both fit [RV-3032-C7 TA QC](https://www.microcrystal.com/fileadmin/Media/Products/RTC/App.Manual/RV-3032-C7_App-Manual.pdf#page=8). `No_RTC` keeps the mark and removes U1 and its eight paste apertures. Rear paste is empty on all three.
 
-Both pours reproduce exactly after refill. The outline, routing and components change eight Gerber layers, both drill files, the BOM and the centroid against the [archive](../gerbers/). Rear paste remains empty. Use matching native packages only.
-
-IPC-2581 gives [RV-3032-C7 TA QC](https://www.microcrystal.com/fileadmin/Media/Products/RTC/App.Manual/RV-3032-C7_App-Manual.pdf#page=8) for U1. [Both assembly options](../assembly/) include R6. The RTC-excluded stencil removes exactly eight U1 apertures. [PCBWay file requirements](https://www.pcbway.com/assembly-file-requirements.html).
+[Assembly options](../assembly/) · [PCBWay file requirements](https://www.pcbway.com/assembly-file-requirements.html)

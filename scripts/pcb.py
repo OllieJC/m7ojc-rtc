@@ -15,13 +15,14 @@ from PIL import Image
 from plots import inspect_plots
 from trim import inspect_trim, items, shorten
 
-from assembly import assemble, require
+from assembly import VARIANTS, assemble, require
 from audit import compare, compare_pins
 from drawing import fabrication
 
 STEM = "rv3032_xiao"
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 NAME = "M7OJC_RV3032_RTC_0.1"
+MARK = ("--define-var", "ORDER_MARK=WayWayWay")
 BUILD = Path("build")
 BASE = Path("design")
 
@@ -49,6 +50,7 @@ def render(board, work):
     views = [
         ("front", "top", "0,0,0", 1440, 1960, "0.88"),
         ("rear", "bottom", "0,0,0", 1440, 1960, "0.88"),
+        ("rear-www", "bottom", "0,0,0", 1440, 1960, "0.88"),
         ("assembly-no-rtc", "top", "-33,0,28", 2048, 2048, "0.84"),
         ("assembly", "top", "-33,0,28", 2048, 2048, "0.84"),
         ("fitted", "top", "0,0,0", 1440, 1960, "0.88"),
@@ -58,6 +60,7 @@ def render(board, work):
     stage.mkdir()
     pcb = stage / board.name
     shutil.copyfile(board, pcb)
+    shutil.copyfile(board.with_suffix(".kicad_pro"), pcb.with_suffix(".kicad_pro"))
     for name, side, angle, w, h, zoom in views:
         if name in ("assembly-no-rtc", "assembly"):
             fitted = {"R1", "R2", "R3", "R4", "R5", "R6", "C1", "C2", "J3", "J4"}
@@ -78,6 +81,7 @@ def render(board, work):
         cli(
             "pcb",
             "render",
+            *(MARK if name == "rear-www" else ()),
             "--width",
             str(w),
             "--height",
@@ -113,6 +117,9 @@ def validation(board, report):
     problems = []
     require(board.with_suffix(".kicad_pro").is_file(), "Missing project settings")
     require(schematic.is_file(), "Missing schematic")
+    project = json.loads(board.with_suffix(".kicad_pro").read_text())
+    require(project.get("text_variables", {}).get("ORDER_MARK") == "",
+            "Set ORDER_MARK to an empty string for the standard board")
     cli("sch", "erc", "--format", "json", "--severity-all", "-o", report / "erc.json", schematic)
     erc = json.loads((report / "erc.json").read_text())
     counts = {"erc": sum(len(sheet["violations"]) for sheet in erc["sheets"])}
@@ -127,7 +134,7 @@ def validation(board, report):
     counts["pin_check"] = compare_pins(board, xml, report)
     if counts["pin_check"]["differences"]:
         problems.append("Schematic pin nets differ from board")
-    for title, flags in [("saved", []), ("refill", ["--refill-zones"])]:
+    for title, flags in [("saved", []), ("refill", ["--refill-zones"]), ("www", list(MARK))]:
         flags.append("--schematic-parity")
         path = report / f"drc-{title}.json"
         cli(
@@ -168,7 +175,7 @@ def archive(path, files):
         require(z.testzip() is None and len(z.namelist()) == len(files), "Bad ZIP")
 
 
-def package(board, fab, asm, summary, destination):
+def package(board, fab, asm, marked, summary, destination):
     destination.mkdir()
     diagram = asm / "Schematic.pdf"
     cli("sch", "export", "pdf", "--exclude-pdf-property-popups", "--no-background-color",
@@ -177,12 +184,25 @@ def package(board, fab, asm, summary, destination):
     require(len(layers) == 11, "Expected nine Gerbers and two drills")
     fabrication(fab)
     specs = fab / "Fabrication.pdf"
-    archive(
-        fab / f"{NAME}_PCBWay_Fab_REVIEW.zip",
-        [(p, p.name) for p in layers] + [(specs, specs.name)]
-        + [(Path("manufacturing/README.md"), "FABRICATION.md"), (summary, "checks.json")],
-    )
-    for variant in ("With_RTC", "No_RTC"):
+    def layers_for(use_mark, paste=None):
+        files = []
+        for layer in layers:
+            source = layer
+            if use_mark and layer.suffix == ".gbo":
+                source = marked
+            if paste is not None and layer.suffix == ".gtp":
+                source = paste
+            files.append((source, layer.name))
+        return files
+
+    for suffix, use_mark in [("", False), ("_WWW", True)]:
+        archive(
+            fab / f"{NAME}_PCBWay_Fab{suffix}_REVIEW.zip",
+            layers_for(use_mark) + [(specs, specs.name),
+                (Path("manufacturing/README.md"), "FABRICATION.md"), (summary, "checks.json")],
+        )
+    for option in VARIANTS:
+        variant = option.name
         paste = asm / f"{variant}-F_Paste.gtp"
         files = [asm / name for name in (f"BOM_{variant}.csv", f"Centroid_{variant}.csv",
                                          f"Top_{variant}.pdf", diagram.name)]
@@ -191,9 +211,8 @@ def package(board, fab, asm, summary, destination):
             [(p, p.name) for p in [*files, paste, asm / f"Top_{variant}.svg"]]
             + [(Path("assembly/README.md"), "ASSEMBLY.md"), (summary, "checks.json")],
         )
-        # Give the factory exactly one stencil, including for the U1-omitted option.
         artwork = destination.parent / f"Gerbers_{variant}.zip"
-        archive(artwork, [(paste if p.suffix == ".gtp" else p, p.name) for p in layers])
+        archive(artwork, layers_for(option.marked, paste))
         archive(destination / f"{NAME}_{variant}.zip",
                 [(p, p.name) for p in [artwork, *files, specs]])
 
@@ -243,14 +262,18 @@ def evaluate(board, work, packages, version):
         pos,
         board,
     )
-    results, issues = inspect_plots(fab, refill)
+    # Generate only the alternate rear silkscreen. All other layers are shared.
+    marked_dir = work / "www"
+    marked_dir.mkdir()
+    cli("pcb", "export", "gerbers", *MARK, "-l", "B.Silkscreen",
+        "-o", str(marked_dir) + "/", board)
+    [marked] = marked_dir.glob("*.gbo")
+    results, issues = inspect_plots(fab, refill, marked)
     results["trim"], trim_issues = inspect_trim(board, fab, report, cli)
     problems.extend(trim_issues)
     problems.extend(issues)
     parts = assemble(xml, pos, fab / f"{STEM}-F_Paste.gtp", asm, report / "schematic-bom.csv")
-    # The original CompactLegends files predate the XIAO grid alignment and R6.
-    # Keep the historical differences, but gate new output on the latest v0.1 layout.
-    results["layout_comparison"] = compare(fab, asm)
+    results["layout_comparison"] = compare(fab, asm, marked)
     for filename in results["layout_comparison"]["changed"]:
         reference = results["layout_comparison"]["commit"][:7]
         problems.append(f"{filename} differs from layout {reference}")
@@ -276,7 +299,7 @@ def evaluate(board, work, packages, version):
     )
     install([summary], BUILD / "verification")
     if packages and not problems:
-        package(board, fab, asm, summary, work / "packages")
+        package(board, fab, asm, marked, summary, work / "packages")
         require(signature(board) == source_hashes, "Design changed during export")
         install((work / "packages").iterdir(), BUILD / "packages")
         install(fab.iterdir(), BUILD / "manufacturing")

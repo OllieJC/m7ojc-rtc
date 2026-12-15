@@ -2,7 +2,13 @@
 
 [ERC, DRC and schematic parity passed](verification/). Confirm the panel layout with PCBWay before production.
 
-**[Download with RTC](manufacturing/packages/M7OJC_RV3032_RTC_0.1_With_RTC.zip)** · [Without RTC](manufacturing/packages/M7OJC_RV3032_RTC_0.1_No_RTC.zip)
+| PCBWay download | RTC fitted | WayWayWay | Rear |
+| --- | --- | --- | --- |
+| [With_RTC](manufacturing/packages/M7OJC_RV3032_RTC_0.1_With_RTC.zip) | Yes | No | [Preview](docs/renders/rear.png) |
+| [With_RTC_WWW](manufacturing/packages/M7OJC_RV3032_RTC_0.1_With_RTC_WWW.zip) | Yes | Yes | [Preview](docs/renders/rear-www.png) |
+| [No_RTC](manufacturing/packages/M7OJC_RV3032_RTC_0.1_No_RTC.zip) | No | Yes | [Preview](docs/renders/rear-www.png) |
+
+Each ZIP includes Gerbers, drills, stencil, BOM, centroid, schematic and drawings.
 
 [KiCad project](design/) · [Reconstructed schematic](assembly/native/Schematic.pdf) · [Fabrication drawing](manufacturing/native/Fabrication.pdf) · [Assembly drawing](assembly/native/Top_With_RTC.pdf) · [Parts and EIA codes](assembly/#parts-per-board)
 
@@ -27,18 +33,12 @@
 | `make open` | Open the KiCad project |
 | `make check` | Validate and report blockers in `build/verification/` |
 | `make previews` | Render front, rear, full and trimmed 3D views in `build/previews/` |
-| `make pcbway` | Verify and export both options in `build/packages/` |
+| `make pcbway` | Verify and export all three options in `build/packages/` |
 
 ## PCBWay review
 
-Each complete download includes Gerbers, drills, paste, BOM, centroid, schematic and drawings. Individual review files follow.
+[Fabrication](manufacturing/native/M7OJC_RV3032_RTC_0.1_PCBWay_Fab_REVIEW.zip) · [Fabrication with WayWayWay](manufacturing/native/M7OJC_RV3032_RTC_0.1_PCBWay_Fab_WWW_REVIEW.zip) · [Specification](manufacturing/) · [Assembly instructions](assembly/)
 
-- [Fabrication](manufacturing/native/M7OJC_RV3032_RTC_0.1_PCBWay_Fab_REVIEW.zip) · [Specification](manufacturing/)
-- [Assembly with RTC](assembly/native/M7OJC_RV3032_RTC_0.1_PCBWay_With_RTC_REVIEW.zip) · [BOM](assembly/native/BOM_With_RTC.csv) · [Centroid](assembly/native/Centroid_With_RTC.csv) · [Placement diagram](assembly/native/Top_With_RTC.svg)
-- [Assembly without RTC](assembly/native/M7OJC_RV3032_RTC_0.1_PCBWay_No_RTC_REVIEW.zip) · [BOM](assembly/native/BOM_No_RTC.csv) · [Centroid](assembly/native/Centroid_No_RTC.csv) · [Placement diagram](assembly/native/Top_No_RTC.svg)
-
-Use one option and its matching stencil. See [assembly instructions](assembly/).
-
-## Original CompactLegends downloads
-
-[Board](project/design/rv3032_xiao.kicad_pcb) · [Gerber and drill ZIP](RV3032_CompactLegends_Gerbers.zip) · [Individual files](gerbers/) · [BOM without RTC](assembly/BOM_No_RTC.csv) · [Centroid without RTC](assembly/Centroid_No_RTC.csv)
+- [With_RTC](assembly/native/M7OJC_RV3032_RTC_0.1_PCBWay_With_RTC_REVIEW.zip) · [BOM](assembly/native/BOM_With_RTC.csv) · [Centroid](assembly/native/Centroid_With_RTC.csv) · [Placement diagram](assembly/native/Top_With_RTC.svg)
+- [With_RTC_WWW](assembly/native/M7OJC_RV3032_RTC_0.1_PCBWay_With_RTC_WWW_REVIEW.zip) · [BOM](assembly/native/BOM_With_RTC_WWW.csv) · [Centroid](assembly/native/Centroid_With_RTC_WWW.csv) · [Placement diagram](assembly/native/Top_With_RTC_WWW.svg)
+- [No_RTC](assembly/native/M7OJC_RV3032_RTC_0.1_PCBWay_No_RTC_REVIEW.zip) · [BOM](assembly/native/BOM_No_RTC.csv) · [Centroid](assembly/native/Centroid_No_RTC.csv) · [Placement diagram](assembly/native/Top_No_RTC.svg)

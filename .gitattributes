@@ -1,7 +1,4 @@
-# Keep supplied downloads and upstream licence headers byte exact.
-/assembly/*_No_RTC.csv -text
-/gerbers/* -text
-/project/design/* -text
+# Preserve 3D models and binary outputs byte for byte.
 *.step -text
 *.zip binary
 *.png binary
