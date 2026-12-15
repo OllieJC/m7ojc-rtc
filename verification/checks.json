@@ -2,9 +2,9 @@
   "project": "M7OJC RV3032 RTC",
   "version": "0.1",
   "kicad": "10.0.9",
-  "board_sha256": "9a25f9e3bfe8353589aff51148574ea23f674d32c542724073e100769cecefc6",
-  "schematic_sha256": "9b29d4a4e4e1a75984053e9ca0e4f8a7a191683e3cbd6705022959328a76c60d",
-  "project_sha256": "902a51895d39d34dd81a3f981ad8aecd8e86b275d77c1c6af47f629ef4ea0d96",
+  "board_sha256": "9202b5299cbea277f292e3418875dc4a4d03c613c4a6911fee690f66a61fc3ee",
+  "schematic_sha256": "9bb4b5fad82cebf9744bc4a1ad3d098d242ef354c7417051479209c60632c2f1",
+  "project_sha256": "51c44bf73392f4f12207f828e60a84bb822c5c941fc96f5754558c4a927d0d19",
   "status": "Checks passed - supplier review pending",
   "electrical": {
     "erc": 0,
@@ -22,23 +22,18 @@
       "violations": 0,
       "unconnected_items": 0,
       "schematic_parity": 0
+    },
+    "www": {
+      "violations": 0,
+      "unconnected_items": 0,
+      "schematic_parity": 0
     }
   },
   "findings": [],
-  "review_xor_mm2": {
-    "rv3032_xiao-B_Cu.gbl": 204.23603183,
-    "rv3032_xiao-B_Mask.gbs": 103.09719115,
-    "rv3032_xiao-B_Paste.gbp": 0.0,
-    "rv3032_xiao-B_Silkscreen.gbo": 43.79110952,
-    "rv3032_xiao-Edge_Cuts.gm1": 0.66175859,
-    "rv3032_xiao-F_Cu.gtl": 216.17384475,
-    "rv3032_xiao-F_Mask.gts": 96.09422006,
-    "rv3032_xiao-F_Paste.gtp": 24.44844393,
-    "rv3032_xiao-F_Silkscreen.gto": 16.72770266
-  },
-  "drills_match_review": {
-    "PTH": false,
-    "NPTH": false
+  "rear_silkscreen": {
+    "mark_strokes": 69,
+    "mark_mm2": 2.418067,
+    "identical_elsewhere": true
   },
   "refill_xor_mm2": {
     "rv3032_xiao-F_Cu.gtl": 0.0,
@@ -311,60 +306,9 @@
       "H2",
       "J4 socket and anchor pads"
     ],
-    "pad_assignments_match_original": false,
-    "pad_assignments_match_revision": true,
-    "removed_assignments": [
-      [
-        "JP4",
-        "1",
-        "smd",
-        "/D7"
-      ],
-      [
-        "JP5",
-        "1",
-        "smd",
-        "/D6"
-      ]
-    ],
-    "added_assignments": [
-      [
-        "JP2",
-        "1",
-        "smd",
-        "/GND"
-      ],
-      [
-        "JP2",
-        "2",
-        "smd",
-        "/NO_BAT"
-      ],
-      [
-        "JP4",
-        "1",
-        "smd",
-        "/D6"
-      ],
-      [
-        "JP5",
-        "1",
-        "smd",
-        "/D7"
-      ],
-      [
-        "R6",
-        "1",
-        "smd",
-        "/VBAT"
-      ],
-      [
-        "R6",
-        "2",
-        "smd",
-        "/NO_BAT"
-      ]
-    ],
+    "pad_assignments_match": true,
+    "missing_pads": [],
+    "unexpected_pads": [],
     "straight_exits_mm": {
       "J3": [
         2.05,
@@ -401,22 +345,28 @@
   },
   "layout_comparison": {
     "commit": "647011791f939619c740281d84455f50941132f4e1f750c8943e20f124d8b055",
-    "files_checked": 17,
+    "files_checked": 20,
     "changed": []
   },
   "assembly": {
-    "bom_matches_review": false,
-    "centroid_matches_review": false,
     "rtc_mpn": "RV-3032-C7 TA QC",
     "With_RTC": {
       "top_placements": 11,
       "purchasing_lines": 6,
-      "stencil_flashes": 36
+      "stencil_flashes": 36,
+      "rear_order_mark": false
+    },
+    "With_RTC_WWW": {
+      "top_placements": 11,
+      "purchasing_lines": 6,
+      "stencil_flashes": 36,
+      "rear_order_mark": true
     },
     "No_RTC": {
       "top_placements": 10,
       "purchasing_lines": 5,
-      "stencil_flashes": 28
+      "stencil_flashes": 28,
+      "rear_order_mark": true
     }
   }
 }
