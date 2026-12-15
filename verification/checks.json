@@ -3,7 +3,7 @@
   "version": "0.1",
   "kicad": "10.0.9",
   "board_sha256": "9202b5299cbea277f292e3418875dc4a4d03c613c4a6911fee690f66a61fc3ee",
-  "schematic_sha256": "9bb4b5fad82cebf9744bc4a1ad3d098d242ef354c7417051479209c60632c2f1",
+  "schematic_sha256": "c07e225dac4d86750dc3c952e04c302c6702848f236e5f2eb037453cf278c588",
   "project_sha256": "51c44bf73392f4f12207f828e60a84bb822c5c941fc96f5754558c4a927d0d19",
   "status": "Checks passed - supplier review pending",
   "electrical": {
