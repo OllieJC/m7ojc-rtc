@@ -1,6 +1,6 @@
-# M7OJC RV3032 RTC 0.1 - assembly review
+# M7OJC RV3032 RTC v0.1 - assembly
 
-Select one 25 mm package. All parts fit on top. [Schematic](native/Schematic.pdf)
+Use the BOM, centroid and stencil from the same package. Fit all parts on the top side. [Schematic](native/Schematic.pdf)
 
 | Package | WayWayWay | Placements | BOM lines | Paste apertures | Drawing |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -19,7 +19,7 @@ Select one 25 mm package. All parts fit on top. [Schematic](native/Schematic.pdf
 | J3, J4 | 2 | SH 4-way | - | JST | SM04B-SRSS-TB(LF)(SN) |
 | U1 | 1 | RTC | - | Micro Crystal | RV-3032-C7 TA QC |
 
-All passives are 0603 (1608 metric). EIA codes identify values. Order by part number. Omit U1 and its paste for No_RTC.
+All passives are 0603 (1608 metric). EIA codes identify values. Order by part number. Omit U1 and its paste for `No_RTC`.
 
 ## Placement
 

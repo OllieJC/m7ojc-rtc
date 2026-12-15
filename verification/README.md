@@ -1,8 +1,8 @@
-# M7OJC RV3032 RTC 0.1 - 15 December 2026
+# M7OJC RV3032 RTC v0.1 - verification
 
-KiCad 10.0.9 with default rules. [Electrical Rules Check](erc.json), DRC and schematic parity passed with no findings or exclusions. Supplier review and physical testing remain outstanding.
+KiCad 10.0.9, default rules, 15 December 2026. The [electrical rules check (ERC)](erc.json), design rules check (DRC) and schematic parity check passed with no findings or exclusions. Supplier review and physical testing are pending.
 
-The [schematic](../design/rv3032_xiao.kicad_sch) was reconstructed from the PCB. [All 64 pins](pin-nets.json) match all 64 numbered pads. The [schematic BOM](schematic-bom.csv) also lists the two bare headers. Use the [assembly BOM](../assembly/) for purchasing.
+All [64 pin assignments](pin-nets.json) match between the [schematic](../design/rv3032_xiao.kicad_sch) and [PCB](../design/rv3032_xiao.kicad_pcb). The [schematic BOM](schematic-bom.csv) includes the two bare headers. Use the [assembly BOM](../assembly/) for purchasing.
 
 Power flags assume external 3.3 V and ground, plus a cell through R4 or the JP2 pull-down at VBACKUP. ERC cannot test the actual supply or jumper state.
 
@@ -38,10 +38,10 @@ Both rows use 1.50 × 1.80 mm pads with 1.00 mm plated holes. The minimum annula
 - JP1 isolates INT from D2 by default. INT has no backup-powered pull-up. Verify I²C rise time with the intended host and cables.
 - Before testing a fitted U1, confirm the backup source. For a primary cell, keep charging disabled and configure backup switching in EEPROM. For [permanent operation without a cell](https://www.microcrystal.com/fileadmin/Media/Products/RTC/App.Manual/RV-3032-C7_App-Manual.pdf#page=140), leave W1 empty and bridge JP2. R6 (103) then pulls VBACKUP to ground through 10 kΩ. Keep switchover disabled.
 
-## Review files
+## Manufacturing files
 
-[Checks](checks.json) match the marked Gerbers, drills, stencils, BOMs and centroids against [layout 6470117](layout-6470117.json). Timestamps are ignored. EIA codes are checked separately. Both copper pours reproduce exactly after refill.
+The [marked Gerbers, drills, stencils, BOMs and centroids](checks.json) match the [v0.1 reference](layout-6470117.json). The checks ignore export timestamps and verify EIA codes separately. Refilling both copper pours gives identical artwork.
 
-`With_RTC` omits the 69 WayWayWay strokes on the rear. Its other layers and placements match `With_RTC_WWW`. Both fit [RV-3032-C7 TA QC](https://www.microcrystal.com/fileadmin/Media/Products/RTC/App.Manual/RV-3032-C7_App-Manual.pdf#page=8). `No_RTC` keeps the mark and removes U1 and its eight paste apertures. Rear paste is empty on all three.
+`With_RTC` and `With_RTC_WWW` differ only by the WayWayWay rear marking. Both fit [RV-3032-C7 TA QC](https://www.microcrystal.com/fileadmin/Media/Products/RTC/App.Manual/RV-3032-C7_App-Manual.pdf#page=8). `No_RTC` has the same marking as `With_RTC_WWW` and omits U1 and its eight paste apertures. All three use front paste only.
 
 [Assembly options](../assembly/) · [PCBWay file requirements](https://www.pcbway.com/assembly-file-requirements.html)

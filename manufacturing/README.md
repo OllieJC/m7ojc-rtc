@@ -1,8 +1,8 @@
-# M7OJC RV3032 RTC 0.1 - fabrication review
+# M7OJC RV3032 RTC v0.1 - fabrication
 
 [Fabrication drawing](native/Fabrication.pdf) · [With_RTC](packages/M7OJC_RV3032_RTC_0.1_With_RTC.zip) · [With_RTC_WWW](packages/M7OJC_RV3032_RTC_0.1_With_RTC_WWW.zip) · [No_RTC](packages/M7OJC_RV3032_RTC_0.1_No_RTC.zip)
 
-Unpack one option. Upload its Gerber ZIP, BOM and centroid. Supply the three PDFs with the order. Request a manufacturability review before production.
+Unpack one 25 mm package. Upload its Gerber ZIP, BOM and centroid. Supply the three PDFs with the order. Request a manufacturability review before production.
 
 - 17.8 × 25 mm on the Edge.Cuts centreline. All corners R2.4 mm.
 - Two layers, 1.0 mm FR-4, 1 oz copper, lead-free HASL, green mask, white legends both sides, 5/5 mil capability.

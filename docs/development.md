@@ -1,4 +1,4 @@
-# M7OJC RV3032 RTC 0.1 - development
+# M7OJC RV3032 RTC v0.1 - development
 
 ## Apple Silicon
 
@@ -16,19 +16,19 @@ The installer checks the official CERN image against the recorded SHA-256 and ve
 
 Setup uses the existing arm64 interpreter under `~/.local/share/uv/python/`. Elsewhere use `make setup PYTHON=/path/to/python3.13`. The [locked packages](../scripts/requirements.txt) install in `.venv`. Gerbonara and Shapely inspect the plots. Open individual layers in GerbView for visual review.
 
-## Changes
+## Editing and validation
 
 1. Edit the [schematic](../design/rv3032_xiao.kicad_sch) for circuit changes. Update the PCB from the schematic. For scripted layout changes, write a local Python file defining `edit(board, pcbnew)`. Run `make candidate EDIT=change.py`. KiCad 10's bundled Python 3.9.13 runs the edit on a copy with bytecode writes disabled.
 2. Run `make check DESIGN=build/candidate` and `make previews DESIGN=build/candidate`. Review the diff before moving any changes into `design/`.
-3. Run the [four project commands](../README.md#development). Check returns non-zero on findings. Only a passing run writes new packages. Copy reviewed outputs from `build/{verification,manufacturing,assembly,packages}` to `verification/`, `manufacturing/native/`, `assembly/native/` and `manufacturing/packages/` respectively. Commit generated outputs separately.
+3. Run the [four project commands](../README.md#development). `make check` returns a non-zero exit code on findings. `make pcbway` exports packages only when the checks pass. Copy reviewed outputs from `build/{verification,manufacturing,assembly,packages}` to `verification/`, `manufacturing/native/`, `assembly/native/` and `manufacturing/packages/` respectively. Commit generated outputs separately.
 
-`make check` runs ERC, DRC and schematic parity. It compares KiCad XML pin nets with all numbered pads and checks part numbers and EIA values against the schematic and IPC-2581. ReportLab draws the assembly and drill sheets. It simulates both I²C selections with JP2 open and closed on the exported copper. The 21 mm simulation retains J4’s four contacts in a temporary footprint. It compares DRC, plated holes and retained copper against the full PCB.
+`make check` runs ERC, DRC and schematic parity. It compares KiCad XML pin nets with all numbered pads and checks part numbers and EIA values against the schematic and IPC-2581. The checks simulate both I²C selections with JP2 open and closed on the exported copper. The 21 mm simulation retains J4’s four contacts in a temporary footprint. It compares DRC results, plated holes and retained copper with the full board. ReportLab draws the assembly and drill sheets.
 
 ## Variants
 
 Leave `ORDER_MARK` empty in KiCad for `With_RTC`. The exporter sets `ORDER_MARK=WayWayWay` for the rear silkscreen of `With_RTC_WWW` and `No_RTC`. Only `No_RTC` omits U1 from the BOM, centroid and stencil. Compare [plain](renders/rear.png) and [marked](renders/rear-www.png) views.
 
-[Purchasing details](../assembly/parts.csv) are keyed by manufacturer part number. Keep the [layout hashes](../verification/layout-6470117.json) fixed for 0.1. The checks compare the marked artwork with that reference and verify the plain layer separately. Review geometry and purchasing changes before updating the reference.
+[Purchasing details](../assembly/parts.csv) are keyed by manufacturer part number. Keep the [v0.1 reference hashes](../verification/layout-6470117.json) fixed. The checks compare the marked artwork with that reference and verify the plain layer separately. Review geometry and purchasing changes before updating the reference.
 
 ## Local libraries
 
