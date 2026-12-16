@@ -1,4 +1,4 @@
-"""M7OJC RV3032 RTC 0.1. Run from the repository root via make."""
+"""RESOWares RV3032 RTC 0.1. Run from the repository root via make."""
 
 import argparse
 import hashlib
@@ -21,7 +21,7 @@ from drawing import fabrication
 
 STEM = "rv3032_xiao"
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
-NAME = "M7OJC_RV3032_RTC_0.1"
+NAME = "RESOWares_RV3032_RTC_0.1"
 MARK = ("--define-var", "ORDER_MARK=WayWayWay")
 BUILD = Path("build")
 BASE = Path("design")
@@ -281,7 +281,7 @@ def evaluate(board, work, packages, version):
     summary.write_text(
         json.dumps(
             {
-                "project": "M7OJC RV3032 RTC",
+                "project": "RESOWares RV3032 RTC",
                 "version": "0.1",
                 "kicad": version,
                 "board_sha256": source_hashes["pcb"],

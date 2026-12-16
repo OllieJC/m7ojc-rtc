@@ -1,6 +1,6 @@
-# M7OJC RV3032 RTC v0.1 - verification
+# RESOWares RV3032 RTC v0.1 - verification
 
-KiCad 10.0.9, default rules, 15 December 2026. The [electrical rules check (ERC)](erc.json), design rules check (DRC) and schematic parity check passed with no findings or exclusions. Supplier review and physical testing are pending.
+KiCad 10.0.9, default rules, 16 December 2026. The [electrical rules check (ERC)](erc.json), design rules check (DRC) and schematic parity check passed with no findings or exclusions. Supplier review and physical testing are pending.
 
 All [64 pin assignments](pin-nets.json) match between the [schematic](../design/rv3032_xiao.kicad_sch) and [PCB](../design/rv3032_xiao.kicad_pcb). The [schematic BOM](schematic-bom.csv) includes the two bare headers. Use the [assembly BOM](../assembly/) for purchasing.
 
@@ -40,7 +40,7 @@ Both rows use 1.50 × 1.80 mm pads with 1.00 mm plated holes. The minimum annula
 
 ## Manufacturing files
 
-The [marked Gerbers, drills, stencils, BOMs and centroids](checks.json) match the [v0.1 reference](layout-6470117.json). The checks ignore export timestamps and verify EIA codes separately. Refilling both copper pours gives identical artwork.
+The [Gerbers for both rear legends, drills, stencils, BOMs and centroids](checks.json) match the [v0.1 reference](layout-54a9907.json). The checks ignore export timestamps and verify EIA codes separately. Refilling both copper pours gives identical artwork.
 
 `With_RTC` and `With_RTC_WWW` differ only by the WayWayWay rear marking. Both fit [RV-3032-C7 TA QC](https://www.microcrystal.com/fileadmin/Media/Products/RTC/App.Manual/RV-3032-C7_App-Manual.pdf#page=8). `No_RTC` has the same marking as `With_RTC_WWW` and omits U1 and its eight paste apertures. All three use front paste only.
 

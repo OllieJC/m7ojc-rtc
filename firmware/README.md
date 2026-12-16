@@ -1,4 +1,4 @@
-# M7OJC RV3032 RTC v0.1 - host connections
+# RESOWares RV3032 RTC v0.1 - host connections
 
 Configure the host I²C bus to match the [solder links](../assembly/#configuration).
 

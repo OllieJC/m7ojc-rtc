@@ -11,7 +11,7 @@ import sexpdata
 
 from trim import field, items, ref
 
-BASELINE = Path("verification/layout-6470117.json")
+BASELINE = Path("verification/layout-54a9907.json")
 
 
 def plot_hash(path):
@@ -45,13 +45,8 @@ def hashes(fab, asm):
 def compare(fab, asm, marked):
     reference = json.loads(BASELINE.read_text())
     current = hashes(fab, asm)
-    # The approved v0.1 reference is the marked board. The plain rear layer
-    # is verified stroke by stroke in check_order_mark().
+    current["www/" + marked.name] = plot_hash(marked)
     previous = reference["sha256"]
-    current[marked.name] = plot_hash(marked)
-    for name, digest in list(previous.items()):
-        if "With_RTC" in name:
-            previous[name.replace("With_RTC", "With_RTC_WWW")] = digest
     changes = sorted(k for k in current.keys() | previous.keys()
                      if current.get(k) != previous.get(k))
     return {"commit": reference["commit"], "files_checked": len(current), "changed": changes}

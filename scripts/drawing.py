@@ -22,8 +22,8 @@ WHITE = "#FFFFFF"
 
 def pdf(page, path, title):
     canvas = Canvas(str(path), pagesize=landscape(A4), invariant=1)
-    canvas.setTitle("M7OJC RV3032 RTC 0.1 - " + title)
-    canvas.setAuthor("M7OJC")
+    canvas.setTitle("RESOWares RV3032 RTC 0.1 - " + title)
+    canvas.setAuthor("RESOWares")
     renderPDF.draw(page, canvas, 0, 0)
     canvas.save()
 
@@ -56,7 +56,7 @@ def drawing(fab, positions, lines, target, option):
     codes = {ref: row["EIA"] for row in lines for ref in row["Designator"].split(",")}
     fitted = "U1" in codes
     page, text, rect, rule, dot = sheet()
-    text(34, 556, "M7OJC RV3032 RTC", 22, INK, True)
+    text(34, 556, "RESOWares RV3032 RTC", 22, INK, True)
     text(34, 536, "0.1    /    TOP ASSEMBLY    /    17.8 x 25 mm", 10, TEAL, True)
     text(807, 555, option.name, 19, TEAL, True, "end")
     mark = "WayWayWay on rear" if option.marked else "No rear order mark"
@@ -153,7 +153,7 @@ def drawing(fab, positions, lines, target, option):
     pdf(page, target.with_suffix(".pdf"), title)
     svg = renderSVG.drawToString(page)
     svg = svg.replace("<title>...</title>", f"<title>{title}</title>")
-    svg = svg.replace("<desc>...</desc>", "<desc>M7OJC RV3032 RTC 0.1 - placement and parts</desc>")
+    svg = svg.replace("<desc>...</desc>", "<desc>RESOWares RV3032 RTC 0.1 - placement and parts</desc>")
     svg = svg.replace("font-family: Helvetica-Bold;", "font-weight:bold; font-family: Helvetica;")
     svg = svg.replace("font-family: Helvetica;", "font-family: Helvetica,Arial,sans-serif;")
     target.with_suffix(".svg").write_text(svg)
@@ -164,7 +164,7 @@ def fabrication(fab):
     from collections import Counter
 
     page, text, rect, rule, dot = sheet()
-    text(34, 556, "M7OJC RV3032 RTC", 22, INK, True)
+    text(34, 556, "RESOWares RV3032 RTC", 22, INK, True)
     text(34, 536, "0.1    /    FABRICATION    /    Dimensions in mm", 10, TEAL, True)
     text(807, 555, "Through-hole headers", 19, TEAL, True, "end")
     text(807, 536, "14 full plated holes on two rows at 2.54 mm pitch", 10,

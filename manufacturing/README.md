@@ -1,6 +1,6 @@
-# M7OJC RV3032 RTC v0.1 - fabrication
+# RESOWares RV3032 RTC v0.1 - fabrication
 
-[Fabrication drawing](native/Fabrication.pdf) · [With_RTC](packages/M7OJC_RV3032_RTC_0.1_With_RTC.zip) · [With_RTC_WWW](packages/M7OJC_RV3032_RTC_0.1_With_RTC_WWW.zip) · [No_RTC](packages/M7OJC_RV3032_RTC_0.1_No_RTC.zip)
+[Fabrication drawing](native/Fabrication.pdf) · [With_RTC](packages/RESOWares_RV3032_RTC_0.1_With_RTC.zip) · [With_RTC_WWW](packages/RESOWares_RV3032_RTC_0.1_With_RTC_WWW.zip) · [No_RTC](packages/RESOWares_RV3032_RTC_0.1_No_RTC.zip)
 
 Unpack one 25 mm package. Upload its Gerber ZIP, BOM and centroid. Supply the three PDFs with the order. Request a manufacturability review before production.
 

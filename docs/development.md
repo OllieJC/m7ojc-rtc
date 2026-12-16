@@ -1,11 +1,12 @@
-# M7OJC RV3032 RTC v0.1 - development
+# RESOWares RV3032 RTC v0.1 - development
 
 ## Apple Silicon
 
 Tested on macOS 27.2.1 arm64, Apple Git 2.54.0, GNU Make 3.81, [KiCad and GerbView 10.0.9](https://www.kicad.org/download/macos/), CPython 3.13.18 and pip 26.2.2. Use the Xcode Command Line Tools and native Python 3.13.
 
+Run these commands from the repository root.
+
 ```sh
-cd ~/github/m7ojc-rtc
 ./scripts/install-macos.sh
 export PATH="$HOME/bin:$PATH"
 kicad-cli version --format about
@@ -28,7 +29,7 @@ Setup uses the existing arm64 interpreter under `~/.local/share/uv/python/`. Els
 
 Leave `ORDER_MARK` empty in KiCad for `With_RTC`. The exporter sets `ORDER_MARK=WayWayWay` for the rear silkscreen of `With_RTC_WWW` and `No_RTC`. Only `No_RTC` omits U1 from the BOM, centroid and stencil. Compare [plain](renders/rear.png) and [marked](renders/rear-www.png) views.
 
-[Purchasing details](../assembly/parts.csv) are keyed by manufacturer part number. Keep the [v0.1 reference hashes](../verification/layout-6470117.json) fixed. The checks compare the marked artwork with that reference and verify the plain layer separately. Review geometry and purchasing changes before updating the reference.
+[Purchasing details](../assembly/parts.csv) are keyed by manufacturer part number. Keep the [v0.1 reference hashes](../verification/layout-54a9907.json) fixed. The checks verify both rear silkscreens and compare every stroke outside the order mark. Review geometry and purchasing changes before updating the reference.
 
 ## Local libraries
 
