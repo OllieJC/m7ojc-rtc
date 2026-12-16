@@ -174,7 +174,7 @@ def inspect_trim(board, fab, report, cli):
         if not any(t[1] == label and field(t, "layer") == "B.SilkS"
                    and items(t, "at")[0][1:] == [x, y, 0] for t in legends):
             problems.append(f"Check {label} jumper legend")
-    title = ["RV-3032 RTC", "M7OJC v0.1", "${ORDER_MARK}"]
+    title = ["RV-3032 RTC", "RESOWares v0.1", "${ORDER_MARK}"]
     lines = [t for t in legends if field(t, "layer") == "B.SilkS" and t[1] in title]
     lines.sort(key=lambda t: items(t, "at")[0][2])
     if (

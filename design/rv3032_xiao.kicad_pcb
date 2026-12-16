@@ -8,8 +8,8 @@
 	)
 	(paper "A4")
 	(title_block
-		(title "M7OJC RV3032 RTC")
-		(date "2026-12-15")
+		(title "RESOWares RV3032 RTC")
+		(date "2026-12-16")
 		(rev "0.1")
 	)
 	(layers
@@ -7333,7 +7333,7 @@
 			(justify mirror)
 		)
 	)
-	(gr_text "M7OJC v0.1"
+	(gr_text "RESOWares v0.1"
 		(at 8.9 22.84 0)
 		(layer "B.SilkS")
 		(uuid "9289523f-99de-566a-b90e-e107d3615f44")

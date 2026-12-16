@@ -3,7 +3,7 @@
   (generator "eeschema")
   (uuid "49fdc9fd-96c6-5c06-ad70-b20c46da5c77")
   (paper "A4")
-  (title_block (title "M7OJC RV3032 RTC") (date "2026-12-15") (rev "0.1")
+  (title_block (title "RESOWares RV3032 RTC") (date "2026-12-16") (rev "0.1")
     (comment 1 "Use the BOM for the selected assembly variant.")
     (comment 2 "RV-3032-C7 real-time clock"))
   (lib_symbols
