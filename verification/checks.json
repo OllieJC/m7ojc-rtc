@@ -1,9 +1,9 @@
 {
-  "project": "M7OJC RV3032 RTC",
+  "project": "RESOWares RV3032 RTC",
   "version": "0.1",
   "kicad": "10.0.9",
-  "board_sha256": "9202b5299cbea277f292e3418875dc4a4d03c613c4a6911fee690f66a61fc3ee",
-  "schematic_sha256": "c07e225dac4d86750dc3c952e04c302c6702848f236e5f2eb037453cf278c588",
+  "board_sha256": "c118083e94857ed7f6512c641ebfdf717ccd9ac7c3d6bae671c30b79456afdfc",
+  "schematic_sha256": "3fc9731726aa4dd6637666ba43e6e41f65c7137399b21bf04fe68f5a2a7015e5",
   "project_sha256": "51c44bf73392f4f12207f828e60a84bb822c5c941fc96f5754558c4a927d0d19",
   "status": "Checks passed - supplier review pending",
   "electrical": {
@@ -344,8 +344,8 @@
     }
   },
   "layout_comparison": {
-    "commit": "647011791f939619c740281d84455f50941132f4e1f750c8943e20f124d8b055",
-    "files_checked": 20,
+    "commit": "54a99072de3f99b6c9e1116a2e3f542d5a9daf5fb916b35d7bee2d3fad6fbf6a",
+    "files_checked": 21,
     "changed": []
   },
   "assembly": {

@@ -4,14 +4,14 @@
   'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
 <svg width="841.8897637795277" height="595.2755905511812" preserveAspectRatio="xMinYMin meet" viewBox="0 0 841 595" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
 	<title>Top assembly - With_RTC_WWW</title>
-	<desc>M7OJC RV3032 RTC 0.1 - placement and parts</desc>
+	<desc>RESOWares RV3032 RTC 0.1 - placement and parts</desc>
 	<clipPath id="clip">
 		<rect x="0" y="0" width="841.8897637795277" height="595.2755905511812"/>
 	</clipPath>
 	<g id="group" transform="scale(1,-1) translate(0,-595)" style="clip-path: url(#clip)">
 		<g transform="">
 			<rect x="0" y="0" width="841.8897637795277" height="595.2755905511812" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
-			<text x="34" y="556" style="font-weight:bold; font-family: Helvetica,Arial,sans-serif; font-size: 22px;fill: rgb(6%,18%,25%); stroke:none;" transform="translate(0,1112) scale(1,-1)">M7OJC RV3032 RTC</text>
+			<text x="34" y="556" style="font-weight:bold; font-family: Helvetica,Arial,sans-serif; font-size: 22px;fill: rgb(6%,18%,25%); stroke:none;" transform="translate(0,1112) scale(1,-1)">RESOWares RV3032 RTC</text>
 			<text x="34" y="536" style="font-weight:bold; font-family: Helvetica,Arial,sans-serif; font-size: 10px;fill: rgb(0%,43%,41%); stroke:none;" transform="translate(0,1072) scale(1,-1)">0.1    /    TOP ASSEMBLY    /    17.8 x 25 mm</text>
 			<text x="651.865" y="555" style="font-weight:bold; font-family: Helvetica,Arial,sans-serif; font-size: 19px;fill: rgb(0%,43%,41%); stroke:none;" transform="translate(0,1110) scale(1,-1)">With_RTC_WWW</text>
 			<text x="560.24" y="536" style="font-family: Helvetica,Arial,sans-serif; font-size: 10px;fill: rgb(27%,38%,43%); stroke:none;" transform="translate(0,1072) scale(1,-1)">11 placements  /  Top side only  /  WayWayWay on rear</text>
